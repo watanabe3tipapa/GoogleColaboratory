@@ -28,6 +28,7 @@ Google Colab で使用したノートブックと技術ガイドを、用途ご�
 | mcp | [pwa_colab_connection_guide.ipynb](mcp/pwa_colab_connection_guide.ipynb) | PWA 接続ガイドのノートブック版 | HTML正本 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/mcp/pwa_colab_connection_guide.ipynb) |
 | mcp | [colab_gui_desktop.ipynb](mcp/colab_gui_desktop.ipynb) | 仮想デスクトップ＋ブラウザ自動化デモ | 要確認 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/mcp/colab_gui_desktop.ipynb) |
 | verification | [houritsu_git.ipynb](verification/houritsu_git.ipynb) | e-Gov 法令検索 API から法令データを取得し、施行日ごとの Git 履歴として再構築する検証 | 要時間 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/verification/houritsu_git.ipynb) |
+| verification | [lean4_practice.ipynb](verification/lean4_practice.ipynb) | Lean 4 Tutorial「実践」の演習と具体例の Colab 版（Lean を実行して検証） | 要セットアップ | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/verification/lean4_practice.ipynb) |
 <!-- /GENERATED:TABLE -->
 
 ## ディレクトリ構成

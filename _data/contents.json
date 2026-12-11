@@ -245,6 +245,20 @@
       "status": "要時間",
       "path": "verification/houritsu_git.ipynb",
       "rendered": true
+    },
+    {
+      "category": "verification",
+      "kind": "notebook",
+      "title": "Lean 4 演習と具体例",
+      "tag": "Lean 4",
+      "description": "Lean 4 Tutorial「実践」の演習問題と具体例集を Colab で実行できる形にしたノートブック。elan で Lean を導入し、各コードを検証しながら学べます。",
+      "readme_description": "Lean 4 Tutorial「実践」の演習と具体例の Colab 版（Lean を実行して検証）",
+      "format": ".ipynb",
+      "metric_label": "Source",
+      "metric_value": "lean4-tutorial",
+      "status": "要セットアップ",
+      "path": "verification/lean4_practice.ipynb",
+      "rendered": true
     }
   ]
 }

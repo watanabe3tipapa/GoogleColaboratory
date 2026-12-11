@@ -14,7 +14,7 @@ format:
   <p class="hero-lead">ワークショップや実験で使った Google Colab ノートブックと技術ガイドを、カテゴリー別に陳列したアーカイブです。気になるノートブックは、そのまま Colab で開いて実行できます（各カードには状態ラベルも併記しています）。</p>
   <div class="hero-meta">
     <!-- GENERATED:HERO:START -->
-    <span class="meta-pill"><span class="dot"></span>公開中: <strong>15</strong> ノートブック</span>
+    <span class="meta-pill"><span class="dot"></span>公開中: <strong>16</strong> ノートブック</span>
     <span class="meta-pill"><strong>3</strong> ガイド</span>
     <span class="meta-pill"><strong>6</strong> カテゴリ</span>
     <span class="meta-pill">Quarto + GitHub Pages</span>
@@ -31,7 +31,7 @@ format:
     </div>
     <div class="update-metrics">
       <!-- GENERATED:METRICS:START -->
-      <div class="metric"><span>収録</span><strong>15</strong></div>
+      <div class="metric"><span>収録</span><strong>16</strong></div>
       <div class="metric"><span>ガイド</span><strong>3</strong></div>
       <div class="metric"><span>カテゴリ</span><strong>6</strong></div>
       <!-- /GENERATED:METRICS -->
@@ -46,7 +46,7 @@ format:
       <li class="change-row"><span class="change-badge">data</span><strong>データ処理</strong><span class="change-version"><span class="version-chip">2 件</span></span></li>
       <li class="change-row"><span class="change-badge">llm</span><strong>LLM</strong><span class="change-version"><span class="version-chip">3 件</span></span></li>
       <li class="change-row"><span class="change-badge">mcp</span><strong>MCP / 自動化</strong><span class="change-version"><span class="version-chip">7 件</span></span></li>
-      <li class="change-row"><span class="change-badge">verification</span><strong>検証</strong><span class="change-version"><span class="version-chip">1 件</span></span></li>
+      <li class="change-row"><span class="change-badge">verification</span><strong>検証</strong><span class="change-version"><span class="version-chip">2 件</span></span></li>
       <!-- /GENERATED:CATEGORIES -->
     </ul>
   </div>
@@ -157,7 +157,7 @@ format:
 <section class="section" id="data">
   <div class="section-header">
     <h2 class="section-title"><span class="section-number">03</span>データ処理</h2>
-    <p class="section-desc">鉄道路線と駅データを集める</p>
+    <p class="section-desc">鉄道路線と駅データを集める・公開データを活用する</p>
   </div>
   <div class="grid">
     <!-- GENERATED:CARDS:data:START -->
@@ -353,6 +353,22 @@ format:
         <a class="platform-link" href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/verification/houritsu_git.ipynb" target="_blank" rel="noopener">github ↗</a>
       </div>
       <div class="card-footer"><span class="prompt">$</span> verification/<wbr>houritsu_git.ipynb · 要時間</div>
+    </article>
+    <article class="card">
+      <div class="card-header">
+        <h3 class="card-title">Lean 4 演習と具体例 <span class="tag">Lean 4</span></h3>
+      </div>
+      <p class="card-body">Lean 4 Tutorial「実践」の演習問題と具体例集を Colab で実行できる形にしたノートブック。elan で Lean を導入し、各コードを検証しながら学べます。</p>
+      <div class="card-metrics">
+        <div><span class="label">Format</span><strong>.ipynb</strong></div>
+        <div><span class="label">Source</span><strong>lean4-tutorial</strong></div>
+      </div>
+      <div class="platforms">
+        <a class="platform-link" href="https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/verification/lean4_practice.ipynb" target="_blank" rel="noopener">colab ↗</a>
+        <a class="platform-link" href="verification/lean4_practice.html" target="_blank" rel="noopener">read ↗</a>
+        <a class="platform-link" href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/verification/lean4_practice.ipynb" target="_blank" rel="noopener">github ↗</a>
+      </div>
+      <div class="card-footer"><span class="prompt">$</span> verification/<wbr>lean4_practice.ipynb · 要セットアップ</div>
     </article>
     <!-- /GENERATED:CARDS:verification -->
   </div>
