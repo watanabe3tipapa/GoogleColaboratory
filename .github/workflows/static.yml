@@ -34,7 +34,7 @@ jobs:
       - name: Check generated content
         run: python3 scripts/build_site.py --check
       - name: Setup Quarto
-        uses: quarto-dev/quarto-github-actions/setup@v2
+        uses: quarto-dev/quarto-actions/setup@v2
       - name: Render site
         run: quarto render
       - name: Check local links
