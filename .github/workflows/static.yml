@@ -1,4 +1,5 @@
-# Simple workflow for deploying static content to GitHub Pages
+# Build with Quarto and deploy to GitHub Pages.
+# _site/ is generated in CI and is not tracked in git.
 name: Deploy static content to Pages
 
 on:
@@ -29,13 +30,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+      - name: Check generated content
+        run: python3 scripts/build_site.py --check
+      - name: Setup Quarto
+        uses: quarto-dev/quarto-github-actions/setup@v2
+      - name: Render site
+        run: quarto render
+      - name: Check local links
+        run: python3 scripts/build_site.py --check --check-links _site
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
-          # Upload the Quarto build output (see _quarto.yml)
+          # Quarto build output (see _quarto.yml)
           path: '_site'
       - name: Deploy to GitHub Pages
         id: deployment

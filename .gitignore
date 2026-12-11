@@ -4,3 +4,5 @@
 **/*.quarto_ipynb
 
 .DS_Store
+_site/
+__pycache__/
