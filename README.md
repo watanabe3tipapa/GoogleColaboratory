@@ -36,12 +36,12 @@ Google Colab で使用したノートブックと技術ガイドを、用途ご�
 .
 ├── setup/     Colab の準備（接続・SSH）
 ├── network/   ネットワーク（インターネット公告）
-├── data/      データ処理（路線・駅名）
+├── data/      データ処理（路線・駅名／EBPM）
 ├── llm/       LLM（Strata／Qwen4量子化特集）
 ├── mcp/       MCP / 自動化（技術ガイド・GUI デスクトップ）
 ├── verification/ 検証（法令データ × Git 履歴）
 ├── _data/     収録コンテンツのデータ（contents.json）
-├── scripts/   LP生成・チェック・mcpノートブック再生成スクリプト
+├── scripts/   LP 生成・チェック・mcp 再生成スクリプト
 ├── index.qmd  サイトのトップページ
 ├── _quarto.yml
 ├── _site/     Quarto のビルド成果物（CI で生成し GitHub Pages へ公開）

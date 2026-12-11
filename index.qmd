@@ -1,4 +1,5 @@
 ---
+description: "Google Colab ノートブックと技術ガイドのアーカイブ。用途別に整理し、そのまま Colab で実行できます。"
 format:
   html:
     page-layout: full
@@ -10,7 +11,7 @@ format:
 <header class="hero">
   <div class="hero-eyebrow">ls -la ./notebooks</div>
   <h1 class="hero-title">Google Colab<br>Archives</h1>
-  <p class="hero-lead">ワークショップや実験で使った Google Colab ノートブックと技術ガイドを、カテゴリー別に陳列したアーカイブです。気になるノートブックは、そのまま Colab で開いて実行できます。</p>
+  <p class="hero-lead">ワークショップや実験で使った Google Colab ノートブックと技術ガイドを、カテゴリー別に陳列したアーカイブです。気になるノートブックは、そのまま Colab で開いて実行できます（各カードには状態ラベルも併記しています）。</p>
   <div class="hero-meta">
     <!-- GENERATED:HERO:START -->
     <span class="meta-pill"><span class="dot"></span>公開中: <strong>15</strong> ノートブック</span>
@@ -26,7 +27,7 @@ format:
     <div>
       <p class="panel-kicker">ARCHIVE STATUS</p>
       <h2>すべてのコンテンツを公開中です</h2>
-      <p class="panel-copy">main ブランチへの push をきっかけに、GitHub Actions がサイトを自動デプロイします。</p>
+      <p class="panel-copy">main ブランチへの push をきっかけに、GitHub Actions が検証・ビルドしてサイトを自動デプロイします。</p>
     </div>
     <div class="update-metrics">
       <!-- GENERATED:METRICS:START -->

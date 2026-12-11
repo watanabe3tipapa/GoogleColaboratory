@@ -23,6 +23,17 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_PATH = ROOT / "_data" / "contents.json"
 REPO = "watanabe3tipapa/GoogleColaboratory"
 
+# Known typo patterns guarded in CI (pattern -> suggestion). Kept intentionally
+# small and verified against the current docs to avoid false positives.
+TYPO_PATTERNS = {
+    "アーテクチャ": "アーキテクチャ",
+    "Collaboratory": "Colaboratory",
+    "ノートブツク": "ノートブック",
+    "デプロイイ": "デプロイ",
+    "、、": "、",
+    "。。": "。",
+}
+
 
 def load_data():
     with open(DATA_PATH, encoding="utf-8") as f:
@@ -129,7 +140,7 @@ def category_rows_html(data):
 
 def navbar_items(data):
     lines = [
-        '      - text: "Home"',
+        '      - text: "トップ"',
         '        href: index.qmd',
     ]
     for c in data["categories"]:
@@ -308,6 +319,12 @@ def validate(data):
     sections = re.findall(r'<section class="section" id="([^"]+)">', itext)
     if sections != cat_keys:
         errors.append(f"index.qmd sections {sections} != categories {cat_keys}")
+    # Typo guard over the main documents
+    for rel in ("README.md", "index.qmd", "_data/contents.json"):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        for pat, fix in TYPO_PATTERNS.items():
+            if pat in text:
+                errors.append(f"{rel}: possible typo {pat!r} (did you mean {fix!r}?)")
     return errors
 
 

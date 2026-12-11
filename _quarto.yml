@@ -17,10 +17,11 @@ lang: ja
 website:
   title: "Google Colaboratory Archives"
   site-url: https://watanabe3tipapa.github.io/GoogleColaboratory/
+  description: "Google Colab ノートブックと技術ガイドのアーカイブ。用途別に整理し、そのまま Colab で実行できます。"
   navbar:
     left:
 # GENERATED:NAVBAR:START
-      - text: "Home"
+      - text: "トップ"
         href: index.qmd
       - text: "Colab の準備"
         href: "index.qmd#setup"
