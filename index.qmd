@@ -13,7 +13,7 @@ format:
   <p class="hero-lead">ワークショップや実験で使った Google Colab ノートブックと技術ガイドを、カテゴリー別に陳列したアーカイブです。気になるノートブックは、そのまま Colab で開いて実行できます。</p>
   <div class="hero-meta">
     <!-- GENERATED:HERO:START -->
-    <span class="meta-pill"><span class="dot"></span>公開中: <strong>14</strong> ノートブック</span>
+    <span class="meta-pill"><span class="dot"></span>公開中: <strong>15</strong> ノートブック</span>
     <span class="meta-pill"><strong>3</strong> ガイド</span>
     <span class="meta-pill"><strong>6</strong> カテゴリ</span>
     <span class="meta-pill">Quarto + GitHub Pages</span>
@@ -30,7 +30,7 @@ format:
     </div>
     <div class="update-metrics">
       <!-- GENERATED:METRICS:START -->
-      <div class="metric"><span>収録</span><strong>14</strong></div>
+      <div class="metric"><span>収録</span><strong>15</strong></div>
       <div class="metric"><span>ガイド</span><strong>3</strong></div>
       <div class="metric"><span>カテゴリ</span><strong>6</strong></div>
       <!-- /GENERATED:METRICS -->
@@ -42,7 +42,7 @@ format:
       <!-- GENERATED:CATEGORIES:START -->
       <li class="change-row"><span class="change-badge">setup</span><strong>Colab の準備</strong><span class="change-version"><span class="version-chip">2 件</span></span></li>
       <li class="change-row"><span class="change-badge">network</span><strong>ネットワーク</strong><span class="change-version"><span class="version-chip">3 件</span></span></li>
-      <li class="change-row"><span class="change-badge">data</span><strong>データ処理</strong><span class="change-version"><span class="version-chip">1 件</span></span></li>
+      <li class="change-row"><span class="change-badge">data</span><strong>データ処理</strong><span class="change-version"><span class="version-chip">2 件</span></span></li>
       <li class="change-row"><span class="change-badge">llm</span><strong>LLM</strong><span class="change-version"><span class="version-chip">3 件</span></span></li>
       <li class="change-row"><span class="change-badge">mcp</span><strong>MCP / 自動化</strong><span class="change-version"><span class="version-chip">7 件</span></span></li>
       <li class="change-row"><span class="change-badge">verification</span><strong>検証</strong><span class="change-version"><span class="version-chip">1 件</span></span></li>
@@ -175,6 +175,22 @@ format:
         <a class="platform-link" href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/data/getrails.ipynb" target="_blank" rel="noopener">github ↗</a>
       </div>
       <div class="card-footer"><span class="prompt">$</span> data/<wbr>getrails.ipynb · 実行可</div>
+    </article>
+    <article class="card">
+      <div class="card-header">
+        <h3 class="card-title">graph-tutorial Colab版 <span class="tag">EBPM</span></h3>
+      </div>
+      <p class="card-body">graph-tutorial の公開データを Colab で探索・可視化する版。全5,828指標カタログの検索、主要指標の時系列と都道府県ランキング、人口推移、異常検出、EBPMリポジトリ集計。</p>
+      <div class="card-metrics">
+        <div><span class="label">Format</span><strong>.ipynb</strong></div>
+        <div><span class="label">Source</span><strong>e-Stat</strong></div>
+      </div>
+      <div class="platforms">
+        <a class="platform-link" href="https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/data/graph_tutorial_colab.ipynb" target="_blank" rel="noopener">colab ↗</a>
+        <a class="platform-link" href="data/graph_tutorial_colab.html" target="_blank" rel="noopener">read ↗</a>
+        <a class="platform-link" href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/data/graph_tutorial_colab.ipynb" target="_blank" rel="noopener">github ↗</a>
+      </div>
+      <div class="card-footer"><span class="prompt">$</span> data/<wbr>graph_tutorial_colab.ipynb · 実行可</div>
     </article>
     <!-- /GENERATED:CARDS:data -->
   </div>

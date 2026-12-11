@@ -1,138 +1,250 @@
 {
   "categories": [
-    {"key": "setup", "label": "Colab の準備", "description": "Colab と GitHub をつなぐための下準備"},
-    {"key": "network", "label": "ネットワーク", "description": "インターネット公告のサンプル"},
-    {"key": "data", "label": "データ処理", "description": "鉄道路線と駅データを集める"},
-    {"key": "llm", "label": "LLM", "description": "Colab 上で推論エンジンを動かす"},
-    {"key": "mcp", "label": "MCP / 自動化", "description": "Colab を AI エージェントや PWA から活用する"},
-    {"key": "verification", "label": "検証", "description": "データと履歴の正確性を確かめる"}
+    {
+      "key": "setup",
+      "label": "Colab の準備",
+      "description": "Colab と GitHub をつなぐための下準備"
+    },
+    {
+      "key": "network",
+      "label": "ネットワーク",
+      "description": "インターネット公告のサンプル"
+    },
+    {
+      "key": "data",
+      "label": "データ処理",
+      "description": "鉄道路線と駅データを集める"
+    },
+    {
+      "key": "llm",
+      "label": "LLM",
+      "description": "Colab 上で推論エンジンを動かす"
+    },
+    {
+      "key": "mcp",
+      "label": "MCP / 自動化",
+      "description": "Colab を AI エージェントや PWA から活用する"
+    },
+    {
+      "key": "verification",
+      "label": "検証",
+      "description": "データと履歴の正確性を確かめる"
+    }
   ],
   "entries": [
     {
-      "category": "setup", "kind": "notebook",
-      "title": "BaseGitHub2<wbr>Google<wbr>Colaboratory", "tag": "setup",
+      "category": "setup",
+      "kind": "notebook",
+      "title": "BaseGitHub2<wbr>Google<wbr>Colaboratory",
+      "tag": "setup",
       "description": "GitHub 上のノートブックを Colab から直接実行するための下準備。",
       "readme_description": "GitHub 上のノートブックを Colab から直接開くための下準備",
-      "format": ".ipynb", "metric_label": "Run", "metric_value": "Google Colab",
+      "format": ".ipynb",
+      "metric_label": "Run",
+      "metric_value": "Google Colab",
       "status": "実行可",
-      "path": "setup/BaseGitHub2GoogleColaboratory.ipynb", "rendered": true
+      "path": "setup/BaseGitHub2GoogleColaboratory.ipynb",
+      "rendered": true
     },
     {
-      "category": "setup", "kind": "notebook",
-      "title": "method4colab_ssh", "tag": "非推奨", "tag_class": "warn",
+      "category": "setup",
+      "kind": "notebook",
+      "title": "method4colab_ssh",
+      "tag": "非推奨",
+      "tag_class": "warn",
       "description": "Colab に SSH 接続する方法。現在は利用規約で禁止されているため、学習用の参考としてのみ扱ってください。",
       "readme_description": "Colab に SSH 接続する方法（現在は利用規約で禁止／学習用）",
-      "format": ".ipynb", "metric_label": "Status", "metric_value": "参考",
+      "format": ".ipynb",
+      "metric_label": "Status",
+      "metric_value": "参考",
       "status": "記録のみ",
-      "path": "setup/method4colab_ssh.ipynb", "rendered": true
+      "path": "setup/method4colab_ssh.ipynb",
+      "rendered": true
     },
     {
-      "category": "network", "kind": "notebook",
-      "title": "telnets_2023_09_07", "tag": "simple",
+      "category": "network",
+      "kind": "notebook",
+      "title": "telnets_2023_09_07",
+      "tag": "simple",
       "description": "インターネット公告のサンプル。シンプル版。",
       "readme_description": "インターネット公告（シンプル版）",
-      "format": ".ipynb", "metric_label": "Type", "metric_value": "公告",
+      "format": ".ipynb",
+      "metric_label": "Type",
+      "metric_value": "公告",
       "status": "要確認",
-      "path": "network/telnets_2023_09_07.ipynb", "rendered": true
+      "path": "network/telnets_2023_09_07.ipynb",
+      "rendered": true
     },
     {
-      "category": "network", "kind": "notebook",
-      "title": "telnets_2023−09_07_<wbr>chat_by_Go", "tag": "chat",
+      "category": "network",
+      "kind": "notebook",
+      "title": "telnets_2023−09_07_<wbr>chat_by_Go",
+      "tag": "chat",
       "description": "インターネット公告のサンプル。チャット版。",
       "readme_description": "インターネット公告（チャット版）",
-      "format": ".ipynb", "metric_label": "Type", "metric_value": "公告",
+      "format": ".ipynb",
+      "metric_label": "Type",
+      "metric_value": "公告",
       "status": "要確認",
-      "path": "network/telnets_2023−09_07_chat_by_Go.ipynb", "rendered": true
+      "path": "network/telnets_2023−09_07_chat_by_Go.ipynb",
+      "rendered": true
     },
     {
-      "category": "network", "kind": "notebook",
-      "title": "telnets_2023−09_07_<wbr>notalk_by_Go", "tag": "no-talk",
+      "category": "network",
+      "kind": "notebook",
+      "title": "telnets_2023−09_07_<wbr>notalk_by_Go",
+      "tag": "no-talk",
       "description": "インターネット公告のサンプル。発話なし版。",
       "readme_description": "インターネット公告（発話なし版）",
-      "format": ".ipynb", "metric_label": "Type", "metric_value": "公告",
+      "format": ".ipynb",
+      "metric_label": "Type",
+      "metric_value": "公告",
       "status": "要確認",
-      "path": "network/telnets_2023−09_07_notalk_by_Go.ipynb", "rendered": true
+      "path": "network/telnets_2023−09_07_notalk_by_Go.ipynb",
+      "rendered": true
     },
     {
-      "category": "data", "kind": "notebook",
-      "title": "getrails", "tag": "data",
+      "category": "data",
+      "kind": "notebook",
+      "title": "getrails",
+      "tag": "data",
       "description": "各都道府県の鉄道路線を探査し、路線の駅名と駅の緯度・経度情報を取得します。",
       "readme_description": "都道府県の鉄道路線を探査し、駅名と緯度・経度を取得",
-      "format": ".ipynb", "metric_label": "Output", "metric_value": "駅データ",
+      "format": ".ipynb",
+      "metric_label": "Output",
+      "metric_value": "駅データ",
       "status": "実行可",
-      "path": "data/getrails.ipynb", "rendered": true
+      "path": "data/getrails.ipynb",
+      "rendered": true
     },
     {
-      "category": "llm", "kind": "notebook",
-      "title": "strata_colab_guide", "tag": "llm",
+      "category": "data",
+      "kind": "notebook",
+      "title": "graph-tutorial Colab版",
+      "tag": "EBPM",
+      "description": "graph-tutorial の公開データを Colab で探索・可視化する版。全5,828指標カタログの検索、主要指標の時系列と都道府県ランキング、人口推移、異常検出、EBPMリポジトリ集計。",
+      "readme_description": "graph-tutorial（EBPM）の公開データを Colab で探索・可視化する版（全指標カタログ・主要指標・人口・EBPMリポジトリ）",
+      "format": ".ipynb",
+      "metric_label": "Source",
+      "metric_value": "e-Stat",
+      "status": "実行可",
+      "path": "data/graph_tutorial_colab.ipynb",
+      "rendered": true
+    },
+    {
+      "category": "llm",
+      "kind": "notebook",
+      "title": "strata_colab_guide",
+      "tag": "llm",
       "description": "Colab 上で Strata 推論エンジンをセットアップし、OpenAI 互換 API でチャットする手順。",
       "readme_description": "Colab 上で Strata 推論エンジンを動かし、OpenAI 互換 API で利用",
-      "format": ".ipynb", "metric_label": "GPU", "metric_value": "L4 / A100 推奨",
+      "format": ".ipynb",
+      "metric_label": "GPU",
+      "metric_value": "L4 / A100 推奨",
       "status": "要GPU",
-      "path": "llm/strata_colab_guide.ipynb", "rendered": true
+      "path": "llm/strata_colab_guide.ipynb",
+      "rendered": true
     },
     {
-      "category": "llm", "kind": "notebook",
-      "title": "Qwen4-35B-A3B（量子化）特集", "tag": "feature",
+      "category": "llm",
+      "kind": "notebook",
+      "title": "Qwen4-35B-A3B（量子化）特集",
+      "tag": "feature",
       "description": "ISTA-DASLab の GSQ-RCO GGUF 量子化モデルを特集として整理し、無料 Colab では試用を見送った理由を 2026-12-11 時点の見解として記録。",
       "readme_description": "特集「Qwen4-35B-A3B（量子化）モデル」— GSQ-RCO GGUF の概要・ベンチマークと、無料 Colab では試用を見送った理由の記録（2026-12-11 時点）",
-      "format": ".ipynb", "metric_label": "As of", "metric_value": "2026-12-11",
+      "format": ".ipynb",
+      "metric_label": "As of",
+      "metric_value": "2026-12-11",
       "status": "記録のみ",
-      "path": "llm/qwen4_35b_a3b_gsq_rco_feature.ipynb", "rendered": true
+      "path": "llm/qwen4_35b_a3b_gsq_rco_feature.ipynb",
+      "rendered": true
     },
     {
-      "category": "llm", "kind": "notebook",
-      "title": "Qwen4 LookAtMyQuant 3.5-10.6GB 特集", "tag": "feature",
+      "category": "llm",
+      "kind": "notebook",
+      "title": "Qwen4 LookAtMyQuant 3.5-10.6GB 特集",
+      "tag": "feature",
       "description": "shinmegamiboson のフラッシュストリーミング型量子化モデルを特集として整理し、T4 では見送り・L4/A100 級では条件付き可能の見込みを 2026-12-11 時点の見解として記録。",
       "readme_description": "特集「Qwen4-35B-A3B LookAtMyQuant 3.5-10.6GB」— フラッシュストリーミング型量子化の概要・精度と、無料 Colab（T4）では見送りとする検討記録（2026-12-11 時点）",
-      "format": ".ipynb", "metric_label": "As of", "metric_value": "2026-12-11",
+      "format": ".ipynb",
+      "metric_label": "As of",
+      "metric_value": "2026-12-11",
       "status": "記録のみ",
-      "path": "llm/qwen4_lookatmyquant_feature.ipynb", "rendered": true
+      "path": "llm/qwen4_lookatmyquant_feature.ipynb",
+      "rendered": true
     },
     {
-      "category": "mcp", "kind": "guide",
-      "title": "Colab MCP × CMS", "tag": "guide",
+      "category": "mcp",
+      "kind": "guide",
+      "title": "Colab MCP × CMS",
+      "tag": "guide",
       "description": "Colab 上の MCP Server を Web サービスとして公開し、PWA クライアントから CMS を構成する完全ガイド。",
       "readme_description": "Colab MCP Server を Web 公開し、PWA から CMS を構成するガイド",
-      "format": "HTML + .ipynb", "metric_label": "Type", "metric_value": "Guide",
+      "format": "HTML + .ipynb",
+      "metric_label": "Type",
+      "metric_value": "Guide",
       "status": "HTML正本",
-      "path": "mcp/colab-mcp-cms-guide.html", "notebook_path": "mcp/colab_mcp_cms_guide.ipynb", "rendered": false
+      "path": "mcp/colab-mcp-cms-guide.html",
+      "notebook_path": "mcp/colab_mcp_cms_guide.ipynb",
+      "rendered": false
     },
     {
-      "category": "mcp", "kind": "guide",
-      "title": "MCP × marimo × PWA", "tag": "guide",
+      "category": "mcp",
+      "kind": "guide",
+      "title": "MCP × marimo × PWA",
+      "tag": "guide",
       "description": "Google Colab 上の MCP サーバー（marimo）と PWA クライアントの連携アーキテクチャを探る技術調査レポート。",
       "readme_description": "Colab MCP × marimo × PWA の連携アーキテクチャ調査",
-      "format": "HTML + .ipynb", "metric_label": "Type", "metric_value": "Guide",
+      "format": "HTML + .ipynb",
+      "metric_label": "Type",
+      "metric_value": "Guide",
       "status": "HTML正本",
-      "path": "mcp/colab_mcp_marimo_pwa_architecture.html", "notebook_path": "mcp/colab_mcp_marimo_pwa_architecture.ipynb", "rendered": false
+      "path": "mcp/colab_mcp_marimo_pwa_architecture.html",
+      "notebook_path": "mcp/colab_mcp_marimo_pwa_architecture.ipynb",
+      "rendered": false
     },
     {
-      "category": "mcp", "kind": "guide",
-      "title": "PWA × Colab 接続ガイド", "tag": "guide",
+      "category": "mcp",
+      "kind": "guide",
+      "title": "PWA × Colab 接続ガイド",
+      "tag": "guide",
       "description": "PWA から Colab の GPU / TPU を活用するための接続方法を、実装コードとともに解説。",
       "readme_description": "PWA から Colab の GPU / TPU を活用する接続ガイド",
-      "format": "HTML + .ipynb", "metric_label": "Type", "metric_value": "Guide",
+      "format": "HTML + .ipynb",
+      "metric_label": "Type",
+      "metric_value": "Guide",
       "status": "HTML正本",
-      "path": "mcp/pwa-colab-connection-guide.html", "notebook_path": "mcp/pwa_colab_connection_guide.ipynb", "rendered": false
+      "path": "mcp/pwa-colab-connection-guide.html",
+      "notebook_path": "mcp/pwa_colab_connection_guide.ipynb",
+      "rendered": false
     },
     {
-      "category": "mcp", "kind": "notebook",
-      "title": "colab_gui_desktop", "tag": "demo",
+      "category": "mcp",
+      "kind": "notebook",
+      "title": "colab_gui_desktop",
+      "tag": "demo",
       "description": "Xvfb + noVNC の仮想デスクトップを立て、PyAutoGUI / Selenium で Colab を GUI 操作するデモ。",
       "readme_description": "仮想デスクトップ＋ブラウザ自動化デモ",
-      "format": ".ipynb", "metric_label": "Run", "metric_value": "Google Colab",
+      "format": ".ipynb",
+      "metric_label": "Run",
+      "metric_value": "Google Colab",
       "status": "要確認",
-      "path": "mcp/colab_gui_desktop.ipynb", "rendered": true
+      "path": "mcp/colab_gui_desktop.ipynb",
+      "rendered": true
     },
     {
-      "category": "verification", "kind": "notebook",
-      "title": "法令 × Git 履歴", "tag": "verify",
+      "category": "verification",
+      "kind": "notebook",
+      "title": "法令 × Git 履歴",
+      "tag": "verify",
       "description": "e-Gov 法令検索 API から法令データを取得し、1法令=1Markdown・1コミット=1施行日として Git 履歴を構築する検証ノートブック。",
       "readme_description": "e-Gov 法令検索 API から法令データを取得し、施行日ごとの Git 履歴として再構築する検証",
-      "format": ".ipynb", "metric_label": "Run", "metric_value": "Google Colab",
+      "format": ".ipynb",
+      "metric_label": "Run",
+      "metric_value": "Google Colab",
       "status": "要時間",
-      "path": "verification/houritsu_git.ipynb", "rendered": true
+      "path": "verification/houritsu_git.ipynb",
+      "rendered": true
     }
   ]
 }
