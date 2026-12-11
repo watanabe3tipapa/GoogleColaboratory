@@ -19,8 +19,22 @@ website:
   site-url: https://watanabe3tipapa.github.io/GoogleColaboratory/
   navbar:
     left:
+# GENERATED:NAVBAR:START
       - text: "Home"
         href: index.qmd
+      - text: "Colab の準備"
+        href: "index.qmd#setup"
+      - text: "ネットワーク"
+        href: "index.qmd#network"
+      - text: "データ処理"
+        href: "index.qmd#data"
+      - text: "LLM"
+        href: "index.qmd#llm"
+      - text: "MCP / 自動化"
+        href: "index.qmd#mcp"
+      - text: "検証"
+        href: "index.qmd#verification"
+# /GENERATED:NAVBAR
 
 format:
   html:

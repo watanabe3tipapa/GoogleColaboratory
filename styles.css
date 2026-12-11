@@ -511,15 +511,38 @@ body {
 
 /* --------------------------------------------------------------------------
    Notebook pages
+   Headings / tables / code only, aligned with the LP (middle-scope unify).
+   Scoped away from the full-layout LP page.
    -------------------------------------------------------------------------- */
 
-.quarto-title h1.title {
-  font-weight: 900;
-  letter-spacing: -0.03em;
+#quarto-content:not(.page-layout-full) .quarto-title {
+  background: #ffffff;
+  border: 3px solid var(--lp-ink);
+  box-shadow: 6px 6px 0 0 var(--lp-ink);
+  padding: 20px 24px;
+  margin-bottom: 28px;
 }
 
-main.content h2,
-main.content h3 {
+#quarto-content:not(.page-layout-full) .quarto-title h1.title {
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+#quarto-content:not(.page-layout-full) main.content h2 {
+  font-weight: 900;
+  border-left: 8px solid var(--lp-ink);
+  padding-left: 12px;
+  margin-top: 2.2em;
+}
+
+#quarto-content:not(.page-layout-full) main.content h3 {
+  font-weight: 800;
+  border-left: 6px solid var(--lp-ink);
+  padding-left: 10px;
+}
+
+#quarto-content:not(.page-layout-full) main.content h4 {
   font-weight: 800;
 }
 
@@ -528,9 +551,73 @@ main.content li {
   overflow-wrap: anywhere;
 }
 
-main.content pre {
+#quarto-content:not(.page-layout-full) main.content pre {
+  background: #ffffff;
+  border: 3px solid var(--lp-ink);
+  box-shadow: 5px 5px 0 0 var(--lp-ink);
+  border-radius: 0;
+  padding: 14px 16px;
   max-width: 100%;
   overflow-x: auto;
+}
+
+#quarto-content:not(.page-layout-full) main.content .cell-output pre {
+  border-width: 2px;
+  box-shadow: none;
+}
+
+#quarto-content:not(.page-layout-full) main.content code {
+  font-family: var(--lp-mono);
+}
+
+#quarto-content:not(.page-layout-full) main.content :not(pre) > code {
+  background: var(--lp-blue);
+  border: 2px solid var(--lp-ink);
+  border-radius: 0;
+  color: var(--lp-ink);
+  padding: 1px 5px;
+  font-size: 0.88em;
+}
+
+#quarto-content:not(.page-layout-full) main.content table {
+  background: #ffffff;
+  border: 3px solid var(--lp-ink);
+  box-shadow: 5px 5px 0 0 var(--lp-ink);
+  border-collapse: collapse;
+  border-radius: 0;
+  margin: 1.2rem 0;
+  font-size: 0.92rem;
+}
+
+#quarto-content:not(.page-layout-full) main.content th {
+  background: var(--lp-ink);
+  color: #ffffff;
+  border: 2px solid var(--lp-ink);
+  font-family: var(--lp-mono);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 8px 10px;
+  text-align: left;
+}
+
+#quarto-content:not(.page-layout-full) main.content td {
+  border: 2px solid var(--lp-ink);
+  padding: 8px 10px;
+  vertical-align: top;
+}
+
+#quarto-content:not(.page-layout-full) main.content tbody tr:hover {
+  background: #fff7cc;
+}
+
+@media print {
+  #quarto-content:not(.page-layout-full) .quarto-title,
+  #quarto-content:not(.page-layout-full) main.content pre,
+  #quarto-content:not(.page-layout-full) main.content table {
+    box-shadow: none;
+  }
 }
 
 /* --------------------------------------------------------------------------
