@@ -16,6 +16,7 @@ Google Colab で使用したノートブックと技術ガイドを、用途ご�
 | network | [telnets_2023−09_07_notalk_by_Go.ipynb](network/telnets_2023−09_07_notalk_by_Go.ipynb) | インターネット公告（発話なし版） | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/network/telnets_2023%E2%88%9209_07_notalk_by_Go.ipynb) |
 | data | [getrails.ipynb](data/getrails.ipynb) | 都道府県の鉄道路線を探査し、駅名と緯度・経度を取得 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/data/getrails.ipynb) |
 | llm | [strata_colab_guide.ipynb](llm/strata_colab_guide.ipynb) | Colab 上で Strata 推論エンジンを動かし、OpenAI 互換 API で利用 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/llm/strata_colab_guide.ipynb) |
+| llm | [qwen4_35b_a3b_gsq_rco_feature.ipynb](llm/qwen4_35b_a3b_gsq_rco_feature.ipynb) | 特集「Qwen4-35B-A3B（量子化）モデル」— GSQ-RCO GGUF の概要・ベンチマークと、無料 Colab では試用を見送った理由の記録（2026-12-11 時点） | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/llm/qwen4_35b_a3b_gsq_rco_feature.ipynb) |
 | mcp | [colab-mcp-cms-guide.html](mcp/colab-mcp-cms-guide.html) | Colab MCP Server を Web 公開し、PWA から CMS を構成するガイド | [読む](mcp/colab-mcp-cms-guide.html) |
 | mcp | [colab_mcp_marimo_pwa_architecture.html](mcp/colab_mcp_marimo_pwa_architecture.html) | Colab MCP × marimo × PWA の連携アーキテクチャ調査 | [読む](mcp/colab_mcp_marimo_pwa_architecture.html) |
 | mcp | [pwa-colab-connection-guide.html](mcp/pwa-colab-connection-guide.html) | PWA から Colab の GPU / TPU を活用する接続ガイド | [読む](mcp/pwa-colab-connection-guide.html) |
@@ -32,7 +33,7 @@ Google Colab で使用したノートブックと技術ガイドを、用途ご�
 ├── setup/     Colab の準備（接続・SSH）
 ├── network/   ネットワーク（インターネット公告）
 ├── data/      データ処理（路線・駅名）
-├── llm/       LLM（Strata）
+├── llm/       LLM（Strata／Qwen4量子化モデル特集）
 ├── mcp/       MCP / 自動化（技術ガイド・GUI デスクトップ）
 ├── verification/ 検証（法令データ × Git 履歴）
 ├── assets/    サイト用画像
