@@ -14,8 +14,8 @@ format:
   <p class="hero-lead">ワークショップや実験で使った Google Colab ノートブックと技術ガイドを、カテゴリー別に陳列したアーカイブです。気になるノートブックは、そのまま Colab で開いて実行できます（各カードには状態ラベルも併記しています）。新着として、graph-tutorial 式のデータ収集スターターと、Quarto Editor PE から Colab を使うためのリファレンスを追加しました。</p>
   <div class="hero-meta">
     <!-- GENERATED:HERO:START -->
-    <span class="meta-pill"><span class="dot"></span>公開中: <strong>20</strong> ノートブック</span>
-    <span class="meta-pill"><strong>6</strong> ガイド</span>
+    <span class="meta-pill"><span class="dot"></span>公開中: <strong>22</strong> ノートブック</span>
+    <span class="meta-pill"><strong>8</strong> ガイド</span>
     <span class="meta-pill"><strong>7</strong> カテゴリ</span>
     <span class="meta-pill">Quarto + GitHub Pages</span>
     <!-- /GENERATED:HERO -->
@@ -31,8 +31,8 @@ format:
     </div>
     <div class="update-metrics">
       <!-- GENERATED:METRICS:START -->
-      <div class="metric"><span>収録</span><strong>20</strong></div>
-      <div class="metric"><span>ガイド</span><strong>6</strong></div>
+      <div class="metric"><span>収録</span><strong>22</strong></div>
+      <div class="metric"><span>ガイド</span><strong>8</strong></div>
       <div class="metric"><span>カテゴリ</span><strong>7</strong></div>
       <!-- /GENERATED:METRICS -->
     </div>
@@ -47,7 +47,7 @@ format:
       <li class="change-row"><span class="change-badge">llm</span><strong>LLM</strong><span class="change-version"><span class="version-chip">3 件</span></span></li>
       <li class="change-row"><span class="change-badge">mcp</span><strong>MCP / 自動化</strong><span class="change-version"><span class="version-chip">7 件</span></span></li>
       <li class="change-row"><span class="change-badge">verification</span><strong>検証</strong><span class="change-version"><span class="version-chip">2 件</span></span></li>
-      <li class="change-row"><span class="change-badge">tools</span><strong>Colabツール</strong><span class="change-version"><span class="version-chip">4 件</span></span></li>
+      <li class="change-row"><span class="change-badge">tools</span><strong>Colabツール</strong><span class="change-version"><span class="version-chip">8 件</span></span></li>
       <!-- /GENERATED:CATEGORIES -->
     </ul>
   </div>
@@ -442,7 +442,7 @@ format:
       <div class="card-header">
         <h3 class="card-title">ColabでもCADができる <span class="tag">cad</span></h3>
       </div>
-      <p class="card-body">CadQuery でパラメトリックCADを試すスターター。Web版UIで寸法を選ぶとコード片と模式図を生成でき、Colab版ノートブックでSTEP/STL/SVGを書き出します。初回はライブラリ導入が必要。</p>
+      <p class="card-body">CadQuery でパラメトリックCADを試すスターター。Web版UIで寸法を選ぶとコード片と模式図を生成でき（木工向けにまな板・棚板・ペグボード・木槌・木箱も対応）、Colab版ノートブックでSTEP/STL/SVGを書き出します。初回はライブラリ導入が必要。</p>
       <div class="card-metrics">
         <div><span class="label">Format</span><strong>HTML + .ipynb</strong></div>
         <div><span class="label">Library</span><strong>CadQuery</strong></div>
@@ -453,6 +453,38 @@ format:
         <a class="platform-link" href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/tools/colab_cad_web.html" target="_blank" rel="noopener">github ↗</a>
       </div>
       <div class="card-footer"><span class="prompt">$</span> tools/<wbr>colab_cad_web.html · 要セットアップ</div>
+    </article>
+    <article class="card">
+      <div class="card-header">
+        <h3 class="card-title">（万能）QRCode ジェネレーター <span class="tag">qrcode</span></h3>
+      </div>
+      <p class="card-body">URL・Wi-Fi・メール・電話・SMS・連絡先（vCard）など用途別の文字列からQRコードを生成するジェネレーター。Web版UIではブラウザ上で中身を確認しながらSVG/PNGを書き出せ、Colab版ノートブック（segno）も併録。</p>
+      <div class="card-metrics">
+        <div><span class="label">Format</span><strong>HTML + .ipynb</strong></div>
+        <div><span class="label">Library</span><strong>segno</strong></div>
+      </div>
+      <div class="platforms">
+        <a class="platform-link" href="https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/tools/qrcode_colab.ipynb" target="_blank" rel="noopener">colab ↗</a>
+        <a class="platform-link" href="tools/qrcode_web.html" target="_blank" rel="noopener">read ↗</a>
+        <a class="platform-link" href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/tools/qrcode_web.html" target="_blank" rel="noopener">github ↗</a>
+      </div>
+      <div class="card-footer"><span class="prompt">$</span> tools/<wbr>qrcode_web.html · 実行可</div>
+    </article>
+    <article class="card">
+      <div class="card-header">
+        <h3 class="card-title">ColabでSDR！ラジオも聞けるよ <span class="tag">sdr</span></h3>
+      </div>
+      <p class="card-body">SDR（Software Defined Radio）の考え方を Colab で体験するスターター。合成FM信号の生成・スペクトル観察・復調・再生とAM実験をPythonで試せ、Web版UIではブラウザ内のDSP実験と実際のラジオ（Radio Paradise / BBC World Service）再生、公開WebSDR受信機への入口も用意。</p>
+      <div class="card-metrics">
+        <div><span class="label">Format</span><strong>HTML + .ipynb</strong></div>
+        <div><span class="label">DSP</span><strong>numpy/scipy</strong></div>
+      </div>
+      <div class="platforms">
+        <a class="platform-link" href="https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/tools/sdr_colab.ipynb" target="_blank" rel="noopener">colab ↗</a>
+        <a class="platform-link" href="tools/sdr_web.html" target="_blank" rel="noopener">read ↗</a>
+        <a class="platform-link" href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/tools/sdr_web.html" target="_blank" rel="noopener">github ↗</a>
+      </div>
+      <div class="card-footer"><span class="prompt">$</span> tools/<wbr>sdr_web.html · 実行可</div>
     </article>
     <!-- /GENERATED:CARDS:tools -->
   </div>

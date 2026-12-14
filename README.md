@@ -36,6 +36,10 @@ Google Colab で使用したノートブックと技術ガイドを、用途ご�
 | tools | [abc_music_colab.ipynb](tools/abc_music_colab.ipynb) | ノートブック版 | 実行可 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/tools/abc_music_colab.ipynb) |
 | tools | [colab_cad_web.html](tools/colab_cad_web.html) | CadQueryでパラメトリックCAD（Web UIでコード生成＋Colab版） | 要セットアップ | [読む](tools/colab_cad_web.html) |
 | tools | [colab_cad.ipynb](tools/colab_cad.ipynb) | ノートブック版 | 要セットアップ | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/tools/colab_cad.ipynb) |
+| tools | [qrcode_web.html](tools/qrcode_web.html) | QRコード生成（URL/Wi-Fi/メール/連絡先ほか、Web UI＋Colab版） | 実行可 | [読む](tools/qrcode_web.html) |
+| tools | [qrcode_colab.ipynb](tools/qrcode_colab.ipynb) | ノートブック版 | 実行可 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/tools/qrcode_colab.ipynb) |
+| tools | [sdr_web.html](tools/sdr_web.html) | SDR入門（FM合成・復調実験＋Web UI＋実際のラジオ） | 実行可 | [読む](tools/sdr_web.html) |
+| tools | [sdr_colab.ipynb](tools/sdr_colab.ipynb) | ノートブック版 | 実行可 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/tools/sdr_colab.ipynb) |
 <!-- /GENERATED:TABLE -->
 
 ## ディレクトリ構成

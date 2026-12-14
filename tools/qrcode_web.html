@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<!--
+  （万能）QRCode ジェネレーター Web UI（静的ページ・単体完結）
+  目的: 用途別の文字列（URL/Wi-Fi/メール/電話/SMS/連絡先）を組み立て、QRコードとして描画・保存する。
+  生成: qrcode-generator (CDN: https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js)
+        UTF-8文字列は TextEncoder のバイト列で渡す（日本語対応）。
+  入力: 種別と各フィールド、誤り訂正レベル（L/M/Q/H）、セルサイズ、色、余白
+  出力: QRコードSVG表示 / SVG・PNGダウンロード / ペイロード（中身）のコピー
+  関連: Colab版ノートブック tools/qrcode_colab.ipynb（segno版・原典）
+-->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>（万能）QRCode ジェネレーター Web UI</title>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+  :root { color-scheme: light; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+         margin: 0; background: #f4f6f8; color: #1f2a33; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 8px 0 4px; }
+  .lead { color: #4a5a66; margin: 0 0 20px; line-height: 1.7; }
+  .panel { background: #fff; border: 1px solid #d8e0e6; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+  label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 0.9rem; }
+  label .val { font-weight: 400; color: #20639b; }
+  input[type="text"], input[type="url"], input[type="email"], input[type="tel"], textarea, select {
+    width: 100%; padding: 10px; font-size: 1rem; border: 1px solid #b8c6d1; border-radius: 6px; box-sizing: border-box; }
+  textarea { min-height: 64px; }
+  input[type="range"] { width: 100%; }
+  input[type="color"] { width: 64px; height: 40px; padding: 2px; border: 1px solid #b8c6d1; border-radius: 6px; background: #fff; }
+  .field { margin-bottom: 12px; }
+  .field[hidden] { display: none; }
+  button { padding: 10px 18px; font-size: 0.95rem; border: 1px solid #20639b; background: #20639b; color: #fff; border-radius: 6px; cursor: pointer; }
+  button.sub { background: #fff; color: #20639b; }
+  button:disabled { background: #9db8cc; border-color: #9db8cc; cursor: not-allowed; }
+  #qrBox { display: flex; align-items: flex-start; justify-content: center; min-height: 220px; }
+  #qrBox svg { max-width: 100%; height: auto; }
+  #qrBox svg path { fill: var(--qr-dark, #000000); }
+  #payload { background: #102a33; color: #e8f2f7; padding: 12px; border-radius: 8px; font-size: 0.85rem;
+             white-space: pre-wrap; word-break: break-all; min-height: 3em; }
+  #status { min-height: 1.5em; margin: 8px 0 0; color: #20639b; }
+  #status.error { color: #b3261e; }
+  a { color: #20639b; }
+  footer { color: #6b7c88; font-size: 0.85rem; line-height: 1.7; margin-top: 8px; }
+  .hint { color: #6b7c88; font-size: 0.9rem; line-height: 1.7; }
+  .warnbox { border: 1px solid #e6c200; background: #fff8e1; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; font-size: 0.92rem; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>（万能）QRCode ジェネレーター</h1>
+  <p class="lead">
+    URL・Wi-Fi・メール・電話・連絡先など、選んで入力するだけでQRコードが作れます。
+    中身（ペイロード）をその場で確認してから、SVG/PNGとして保存してください。すべてブラウザの中で処理され、入力内容が外部に送信されることはありません。
+  </p>
+
+  <div class="warnbox">
+    QRコードは「読み取れば誰でも中身が分かる」形式です。Wi-Fiのパスワードや個人の連絡先を入れる場合は、渡す範囲を確認してから配布してください。
+  </div>
+
+  <div class="panel">
+    <div class="grid">
+      <div>
+        <div class="field">
+          <label for="qrType">種別</label>
+          <select id="qrType" aria-label="種別">
+            <option value="url">URL</option>
+            <option value="text">テキスト</option>
+            <option value="wifi">Wi-Fi（接続情報）</option>
+            <option value="mail">メール</option>
+            <option value="tel">電話</option>
+            <option value="sms">SMS</option>
+            <option value="vcard">連絡先（vCard）</option>
+          </select>
+        </div>
+
+        <div class="field" data-for="url text">
+          <label id="contentLabel" for="content">内容</label>
+          <textarea id="content" placeholder="https://example.com/"></textarea>
+        </div>
+
+        <div class="field" data-for="wifi" hidden>
+          <label for="wifiSsid">SSID（Wi-Fi名）</label>
+          <input type="text" id="wifiSsid" placeholder="MyWiFi">
+        </div>
+        <div class="field" data-for="wifi" hidden>
+          <label for="wifiPass">パスワード</label>
+          <input type="text" id="wifiPass" placeholder="（暗号化なしの場合は空欄）">
+        </div>
+        <div class="field" data-for="wifi" hidden>
+          <label for="wifiSecurity">暗号化方式</label>
+          <select id="wifiSecurity">
+            <option value="WPA">WPA/WPA2</option>
+            <option value="WEP">WEP</option>
+            <option value="nopass">暗号化なし</option>
+          </select>
+        </div>
+
+        <div class="field" data-for="mail" hidden>
+          <label for="mailTo">宛先メールアドレス</label>
+          <input type="email" id="mailTo" placeholder="a@example.com">
+        </div>
+        <div class="field" data-for="mail" hidden>
+          <label for="mailSubject">件名（任意）</label>
+          <input type="text" id="mailSubject">
+        </div>
+        <div class="field" data-for="mail" hidden>
+          <label for="mailBody">本文（任意）</label>
+          <textarea id="mailBody"></textarea>
+        </div>
+
+        <div class="field" data-for="tel sms" hidden>
+          <label for="phone">電話番号</label>
+          <input type="tel" id="phone" placeholder="090-0000-0000">
+        </div>
+        <div class="field" data-for="sms" hidden>
+          <label for="smsBody">本文（任意）</label>
+          <textarea id="smsBody"></textarea>
+        </div>
+
+        <div class="field" data-for="vcard" hidden>
+          <label for="vName">氏名</label>
+          <input type="text" id="vName" placeholder="サンプル 太郎">
+        </div>
+        <div class="field" data-for="vcard" hidden>
+          <label for="vOrg">組織（任意）</label>
+          <input type="text" id="vOrg">
+        </div>
+        <div class="field" data-for="vcard" hidden>
+          <label for="vPhone">電話番号（任意）</label>
+          <input type="tel" id="vPhone">
+        </div>
+        <div class="field" data-for="vcard" hidden>
+          <label for="vEmail">メールアドレス（任意）</label>
+          <input type="email" id="vEmail">
+        </div>
+        <div class="field" data-for="vcard" hidden>
+          <label for="vUrl">URL（任意）</label>
+          <input type="url" id="vUrl">
+        </div>
+      </div>
+
+      <div>
+        <label>QRコード</label>
+        <div id="qrBox"><p class="hint">内容を入力すると、ここにQRコードが表示されます。</p></div>
+        <p id="status" role="status" aria-live="polite"></p>
+
+        <div class="field" style="margin-top:12px">
+          <label>QRの中身（ペイロード）</label>
+          <div id="payload">（まだ生成されていません）</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="grid">
+      <div>
+        <div class="field">
+          <label for="errorLevel">誤り訂正レベル（欠けへの強さ）</label>
+          <select id="errorLevel">
+            <option value="L">L（7%）— 小さく収まる</option>
+            <option value="M" selected>M（15%）— 標準</option>
+            <option value="Q">Q（25%）— 丈夫</option>
+            <option value="H">H（30%）— 最も丈夫</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cellSize">サイズ <span class="val" id="cellSizeVal"></span></label>
+          <input type="range" id="cellSize" min="4" max="16" step="2" value="8">
+        </div>
+        <div class="field">
+          <label for="margin">余白 <span class="val" id="marginVal"></span></label>
+          <input type="range" id="margin" min="0" max="48" step="8" value="16">
+        </div>
+      </div>
+      <div>
+        <div class="field">
+          <label for="darkColor">濃い色</label>
+          <input type="color" id="darkColor" value="#000000">
+        </div>
+        <div class="field">
+          <label for="lightColor">薄い色（背景）</label>
+          <input type="color" id="lightColor" value="#ffffff">
+        </div>
+        <p class="hint">
+          色を変えるときは、濃い色と薄い色の明暗差を大きくしてください（差が小さいと読み取れなくなることがあります）。
+          余白は0にしないことをおすすめします（読み取り機が境界を認識するために必要です）。
+        </p>
+      </div>
+    </div>
+    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:8px">
+      <button id="downloadSvg" type="button">SVGをダウンロード</button>
+      <button id="downloadPng" type="button" class="sub">PNGをダウンロード</button>
+      <button id="copyPayload" type="button" class="sub">中身をコピー</button>
+      <a href="https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/tools/qrcode_colab.ipynb" target="_blank" rel="noopener">
+        <button type="button" class="sub">Colab版ノートブックを開く</button>
+      </a>
+    </div>
+  </div>
+
+  <footer>
+    生成ライブラリ：<a href="https://github.com/kazuhikoarase/qrcode-generator" target="_blank" rel="noopener">qrcode-generator（MIT License）</a> ／
+    Colab版：<a href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/tools/qrcode_colab.ipynb" target="_blank" rel="noopener">qrcode_colab.ipynb</a>（segno 使用）<br>
+    入力内容はブラウザ内でのみ処理され、外部に送信されることはありません。
+  </footer>
+</div>
+
+<script>
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+const els = {
+  type: $("qrType"), content: $("content"), contentLabel: $("contentLabel"),
+  wifiSsid: $("wifiSsid"), wifiPass: $("wifiPass"), wifiSecurity: $("wifiSecurity"),
+  mailTo: $("mailTo"), mailSubject: $("mailSubject"), mailBody: $("mailBody"),
+  phone: $("phone"), smsBody: $("smsBody"),
+  vName: $("vName"), vOrg: $("vOrg"), vPhone: $("vPhone"), vEmail: $("vEmail"), vUrl: $("vUrl"),
+  errorLevel: $("errorLevel"), cellSize: $("cellSize"), cellSizeVal: $("cellSizeVal"),
+  margin: $("margin"), marginVal: $("marginVal"),
+  darkColor: $("darkColor"), lightColor: $("lightColor"),
+  qrBox: $("qrBox"), payload: $("payload"), status: $("status"),
+  downloadSvg: $("downloadSvg"), downloadPng: $("downloadPng"), copyPayload: $("copyPayload"),
+};
+
+let currentSvgText = "";
+let currentPayload = "";
+
+function setStatus(message, isError) {
+  els.status.textContent = message || "";
+  els.status.className = isError ? "error" : "";
+}
+
+function escapeWifi(value) {
+  return String(value || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/:/g, "\\:").replace(/"/g, '\\"');
+}
+
+function buildPayload() {
+  const t = els.type.value;
+  if (t === "url") {
+    let v = els.content.value.trim();
+    if (v && !/^https?:\/\//i.test(v)) v = "https://" + v;
+    return v;
+  }
+  if (t === "text") return els.content.value;
+  if (t === "wifi") {
+    const sec = els.wifiSecurity.value;
+    const passPart = sec === "nopass" ? "" : "P:" + escapeWifi(els.wifiPass.value) + ";";
+    return "WIFI:T:" + sec + ";S:" + escapeWifi(els.wifiSsid.value) + ";" + passPart + "H:false;;";
+  }
+  if (t === "mail") {
+    const params = [];
+    if (els.mailSubject.value.trim()) params.push("subject=" + encodeURIComponent(els.mailSubject.value.trim()));
+    if (els.mailBody.value.trim()) params.push("body=" + encodeURIComponent(els.mailBody.value.trim()));
+    return "mailto:" + els.mailTo.value.trim() + (params.length ? "?" + params.join("&") : "");
+  }
+  if (t === "tel") return "tel:" + els.phone.value.trim();
+  if (t === "sms") {
+    const num = els.phone.value.trim();
+    const body = els.smsBody.value.trim();
+    return body ? "sms:" + num + "?&body=" + encodeURIComponent(body) : "sms:" + num;
+  }
+  if (t === "vcard") {
+    const lines = ["BEGIN:VCARD", "VERSION:3.0", "FN:" + els.vName.value.trim()];
+    if (els.vOrg.value.trim()) lines.push("ORG:" + els.vOrg.value.trim());
+    if (els.vPhone.value.trim()) lines.push("TEL:" + els.vPhone.value.trim());
+    if (els.vEmail.value.trim()) lines.push("EMAIL:" + els.vEmail.value.trim());
+    if (els.vUrl.value.trim()) lines.push("URL:" + els.vUrl.value.trim());
+    lines.push("END:VCARD");
+    return lines.join("\n");
+  }
+  return "";
+}
+
+function refreshFields() {
+  const t = els.type.value;
+  document.querySelectorAll("[data-for]").forEach((el) => {
+    el.hidden = !el.dataset.for.split(/\s+/).includes(t);
+  });
+  els.contentLabel.textContent = t === "url" ? "URL" : "テキスト";
+  els.content.placeholder = t === "url" ? "https://example.com/" : "QRにしたいテキストを入力";
+}
+
+function renderQr() {
+  refreshFields();
+  els.cellSizeVal.textContent = els.cellSize.value + "px";
+  els.marginVal.textContent = els.margin.value + "px";
+  els.qrBox.style.setProperty("--qr-dark", els.darkColor.value);
+  els.qrBox.style.background = els.lightColor.value;
+  els.qrBox.style.padding = "12px";
+  els.qrBox.style.borderRadius = "8px";
+
+  const payload = buildPayload();
+  currentPayload = payload;
+  els.payload.textContent = payload || "（まだ生成されていません）";
+
+  const hasContent = payload && payload.replace(/WIFI:T:\w+;S:;.*/, "").trim().length > 0;
+  if (!payload) {
+    els.qrBox.innerHTML = '<p class="hint">内容を入力すると、ここにQRコードが表示されます。</p>';
+    els.downloadSvg.disabled = true;
+    els.downloadPng.disabled = true;
+    currentSvgText = "";
+    setStatus("");
+    return;
+  }
+  if (typeof qrcode !== "function") {
+    els.qrBox.innerHTML = '<p class="hint">QR生成ライブラリを読み込めませんでした。通信環境を確認してください。</p>';
+    setStatus("QR生成ライブラリを読み込めませんでした。", true);
+    return;
+  }
+  try {
+    const qr = qrcode(0, els.errorLevel.value);
+    qr.stringToBytes = (s) => Array.from(new TextEncoder().encode(s));
+    qr.addData(payload);
+    qr.make();
+    const cellSize = Number(els.cellSize.value);
+    const margin = Number(els.margin.value);
+    currentSvgText = qr.createSvgTag({ cellSize: cellSize, margin: margin, clickable: false });
+    els.qrBox.innerHTML = currentSvgText;
+    els.downloadSvg.disabled = false;
+    els.downloadPng.disabled = false;
+    setStatus(hasContent ? "" : "入力内容が空に近いため、読み取り結果が意図と異なる可能性があります。");
+    if (!hasContent) els.status.className = "error";
+  } catch (e) {
+    els.qrBox.innerHTML = '<p class="hint">QRコードを生成できませんでした。内容を短くするか、誤り訂正レベルを下げてお試しください。</p>';
+    els.downloadSvg.disabled = true;
+    els.downloadPng.disabled = true;
+    currentSvgText = "";
+    setStatus("生成に失敗しました：" + e.message, true);
+  }
+}
+
+function download(filename, blob) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+els.downloadSvg.addEventListener("click", () => {
+  if (!currentSvgText) return;
+  download("qrcode.svg", new Blob([currentSvgText], { type: "image/svg+xml;charset=utf-8" }));
+  setStatus("SVGをダウンロードしました。");
+});
+
+els.downloadPng.addEventListener("click", () => {
+  if (!currentSvgText) return;
+  const img = new Image();
+  const svgBlob = new Blob([currentSvgText], { type: "image/svg+xml;charset=utf-8" });
+  const url = URL.createObjectURL(svgBlob);
+  img.onload = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = img.width;
+    canvas.height = img.height;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = els.lightColor.value;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0);
+    URL.revokeObjectURL(url);
+    canvas.toBlob((blob) => {
+      if (blob) {
+        download("qrcode.png", blob);
+        setStatus("PNGをダウンロードしました。");
+      }
+    }, "image/png");
+  };
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+    setStatus("PNGへの変換に失敗しました。SVGの方をお使いください。", true);
+  };
+  img.src = url;
+});
+
+els.copyPayload.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(currentPayload);
+    setStatus("QRの中身をコピーしました。");
+  } catch (e) {
+    setStatus("コピーできませんでした。上の「QRの中身」を手動で選択してください。", true);
+  }
+});
+
+for (const el of document.querySelectorAll("input, select, textarea")) {
+  el.addEventListener("input", renderQr);
+  el.addEventListener("change", renderQr);
+}
+
+// 初期表示：このサイトのURL
+els.content.value = "https://watanabe3tipapa.github.io/GoogleColaboratory/";
+renderQr();
+</script>
+</body>
+</html>

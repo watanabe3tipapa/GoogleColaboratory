@@ -314,7 +314,7 @@
       "kind": "guide",
       "title": "ColabでもCADができる",
       "tag": "cad",
-      "description": "CadQuery でパラメトリックCADを試すスターター。Web版UIで寸法を選ぶとコード片と模式図を生成でき、Colab版ノートブックでSTEP/STL/SVGを書き出します。初回はライブラリ導入が必要。",
+      "description": "CadQuery でパラメトリックCADを試すスターター。Web版UIで寸法を選ぶとコード片と模式図を生成でき（木工向けにまな板・棚板・ペグボード・木槌・木箱も対応）、Colab版ノートブックでSTEP/STL/SVGを書き出します。初回はライブラリ導入が必要。",
       "readme_description": "CadQueryでパラメトリックCAD（Web UIでコード生成＋Colab版）",
       "format": "HTML + .ipynb",
       "metric_label": "Library",
@@ -322,6 +322,36 @@
       "status": "要セットアップ",
       "path": "tools/colab_cad_web.html",
       "notebook_path": "tools/colab_cad.ipynb",
+      "rendered": false
+    },
+    {
+      "category": "tools",
+      "kind": "guide",
+      "title": "（万能）QRCode ジェネレーター",
+      "tag": "qrcode",
+      "description": "URL・Wi-Fi・メール・電話・SMS・連絡先（vCard）など用途別の文字列からQRコードを生成するジェネレーター。Web版UIではブラウザ上で中身を確認しながらSVG/PNGを書き出せ、Colab版ノートブック（segno）も併録。",
+      "readme_description": "QRコード生成（URL/Wi-Fi/メール/連絡先ほか、Web UI＋Colab版）",
+      "format": "HTML + .ipynb",
+      "metric_label": "Library",
+      "metric_value": "segno",
+      "status": "実行可",
+      "path": "tools/qrcode_web.html",
+      "notebook_path": "tools/qrcode_colab.ipynb",
+      "rendered": false
+    },
+    {
+      "category": "tools",
+      "kind": "guide",
+      "title": "ColabでSDR！ラジオも聞けるよ",
+      "tag": "sdr",
+      "description": "SDR（Software Defined Radio）の考え方を Colab で体験するスターター。合成FM信号の生成・スペクトル観察・復調・再生とAM実験をPythonで試せ、Web版UIではブラウザ内のDSP実験と実際のラジオ（Radio Paradise / BBC World Service）再生、公開WebSDR受信機への入口も用意。",
+      "readme_description": "SDR入門（FM合成・復調実験＋Web UI＋実際のラジオ）",
+      "format": "HTML + .ipynb",
+      "metric_label": "DSP",
+      "metric_value": "numpy/scipy",
+      "status": "実行可",
+      "path": "tools/sdr_web.html",
+      "notebook_path": "tools/sdr_colab.ipynb",
       "rendered": false
     }
   ]

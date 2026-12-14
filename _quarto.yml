@@ -7,6 +7,8 @@ project:
     - "data/getrails_web.html"
     - "tools/abc_music_web.html"
     - "tools/colab_cad_web.html"
+    - "tools/qrcode_web.html"
+    - "tools/sdr_web.html"
   render:
     - "**/*.qmd"
     - "**/*.ipynb"
@@ -17,6 +19,8 @@ project:
     - "!data/getrails.ipynb"
     - "!tools/abc_music_colab.ipynb"
     - "!tools/colab_cad.ipynb"
+    - "!tools/qrcode_colab.ipynb"
+    - "!tools/sdr_colab.ipynb"
 
 lang: ja
 

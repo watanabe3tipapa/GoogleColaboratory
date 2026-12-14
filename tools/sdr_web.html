@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<!--
+  ColabでSDR！ラジオも聞けるよ Web UI（静的ページ・単体完結）
+  目的: ブラウザ内でFM信号の合成・スペクトル観察・復調・再生を体験し、実際のラジオも聴く。
+  実験室: JavaScript DSP（IQ信号生成 / FFTスペクトル / FM復調）。外部送信なし（音声は端末内で処理）。
+  ラジオ: Radio Paradise / BBC World Service（接続確認済みストリーム）
+  関連: Colab版ノートブック tools/sdr_colab.ipynb（Python版・原典）
+-->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ColabでSDR！ラジオも聞けるよ Web UI</title>
+<style>
+  :root { color-scheme: light; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+         margin: 0; background: #f4f6f8; color: #1f2a33; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 8px 0 4px; }
+  .lead { color: #4a5a66; margin: 0 0 20px; line-height: 1.7; }
+  .panel { background: #fff; border: 1px solid #d8e0e6; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+  label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 0.9rem; }
+  label .val { font-weight: 400; color: #20639b; }
+  input[type="range"] { width: 100%; }
+  select { width: 100%; padding: 10px; font-size: 1rem; border: 1px solid #b8c6d1; border-radius: 6px; box-sizing: border-box; }
+  button { padding: 10px 16px; font-size: 0.95rem; border: 1px solid #20639b; background: #20639b; color: #fff; border-radius: 6px; cursor: pointer; }
+  button.sub { background: #fff; color: #20639b; }
+  button:disabled { background: #9db8cc; border-color: #9db8cc; cursor: not-allowed; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  canvas { width: 100%; height: auto; background: #0d1b24; border-radius: 8px; }
+  #status { min-height: 1.5em; margin: 8px 0 0; color: #20639b; }
+  #status.error { color: #b3261e; }
+  audio { width: 100%; margin: 6px 0 12px; }
+  a { color: #20639b; }
+  footer { color: #6b7c88; font-size: 0.85rem; line-height: 1.7; margin-top: 8px; }
+  .hint { color: #6b7c88; font-size: 0.9rem; line-height: 1.7; }
+  h2 { font-size: 1.15rem; margin: 4px 0 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ColabでSDR！ラジオも聞けるよ</h1>
+  <p class="lead">
+    受信機はソフトで作れます。このページでは、ブラウザの中でFM信号を作って・見て・復調して聴く実験と、実際のラジオ（ネットラジオ）の再生ができます。
+    公開WebSDR受信機への入口も案内します。
+  </p>
+
+  <div class="panel">
+    <h2>実験室：合成FM信号の生成・観察・復調</h2>
+    <div class="grid">
+      <div>
+        <label for="melody">メロディ</label>
+        <select id="melody" aria-label="メロディ">
+          <option value="cooleys">Cooley's Reel（冒頭フレーズ）</option>
+          <option value="scale">音階（ドレミ）</option>
+          <option value="tone">単音（700Hz）</option>
+        </select>
+        <div style="margin-top:12px">
+          <label for="deviation">偏差（周波数の振れ幅） <span class="val" id="deviationVal"></span></label>
+          <input type="range" id="deviation" min="1000" max="15000" step="1000" value="5000">
+        </div>
+        <div style="margin-top:12px">
+          <label for="noise">ノイズの強さ <span class="val" id="noiseVal"></span></label>
+          <input type="range" id="noise" min="0" max="0.5" step="0.05" value="0.05">
+        </div>
+        <div class="btnrow">
+          <button id="runBtn" type="button">実験する（生成→観察→復調）</button>
+        </div>
+        <div class="btnrow">
+          <button id="playOrigBtn" type="button" class="sub" disabled>元の音を聴く</button>
+          <button id="playDemodBtn" type="button" class="sub" disabled>復調した音を聴く</button>
+          <button id="stopBtn" type="button" class="sub" disabled>停止</button>
+        </div>
+        <p id="status" role="status" aria-live="polite"></p>
+      </div>
+      <div>
+        <label>スペクトル（周波数分布）</label>
+        <canvas id="spectrumCanvas" width="640" height="220"></canvas>
+        <label style="margin-top:12px">復調後の波形</label>
+        <canvas id="waveCanvas" width="640" height="160"></canvas>
+      </div>
+    </div>
+    <p class="hint">
+      「実験する」を押すと、メロディをFM変調してIQ信号（I/Qの2成分）を作り、ノイズを混ぜて、スペクトルと復調波形を表示します。
+      偏差を大きくするとスペクトルの幅が広がり、ノイズを強くすると復調音が崩れていきます。すべて端末内の計算で、外部送信されません。
+    </p>
+  </div>
+
+  <div class="panel">
+    <h2>実際のラジオを聴く</h2>
+    <p class="hint">確認済みのネットラジオのストリームです（2026-12-14時点で接続確認済み）。再生には通信が必要です。</p>
+    <label>Radio Paradise（ロック／ワールドミュージック）</label>
+    <audio controls preload="none" src="https://stream.radioparadise.com/mp3-192"></audio>
+    <label>BBC World Service（BBC国際放送）</label>
+    <audio controls preload="none" src="https://stream.live.vc.bbcmedia.co.uk/bbc_world_service"></audio>
+  </div>
+
+  <div class="panel">
+    <h2>本物の電波を聴く：公開WebSDR受信機</h2>
+    <p class="hint" style="margin-top:0">
+      世界中の受信機をブラウザから遠隔操作する仕組みが「公開WebSDR受信機」です。短波などの空中の電波を、そのままブラウザで聴けます。
+      入口は <a href="http://websdr.org/" target="_blank" rel="noopener">WebSDR.org</a> です。
+      各受信機にはルール（録音・再配信の可否など）がありますので、利用前に表示される案内を確認してください。
+    </p>
+    <p class="hint">
+      合成実験は「復調という計算」を学ぶ場、WebSDRは「実際の電波を遠隔で聴く」場です。Colab の仮想マシンには受信機が無いため、本物のRF受信はWebSDR経由で行います。
+    </p>
+  </div>
+
+  <footer>
+    Colab版ノートブック：<a href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/tools/sdr_colab.ipynb" target="_blank" rel="noopener">sdr_colab.ipynb</a>（Python版・AM実験・ウォーターフォールつき）／
+    ABC記法とのコラボ：<a href="abc_music_web.html">ABC Music Web UI</a><br>
+    ストリーム出典：Radio Paradise / BBC World Service（各放送局の配信規約に従ってください）。
+  </footer>
+</div>
+
+<script>
+"use strict";
+// ==== DSP-CORE-START（DOMに依存しない純粋関数。ノードでも検証可能）====
+const FS_IQ = 120000;
+
+function noteFreq(name) {
+  const base = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const octave = Number(name[name.length - 1]);
+  const semitone = base[name[0]] + (name.includes("#") ? 1 : 0);
+  const midi = (octave + 1) * 12 + semitone;
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+const MELODIES = {
+  cooleys: ["E4", "B4", "B4", "A4", "B4", "D5", "B4", "A4", "G4", "F#4", "D4", "F#4", "A4", "D5", "A4", "D5", "F#4", "A4", "E4"],
+  scale: ["C4", "D4", "E4", "F4", "G4", "A4", "B4", "C5", "B4", "A4", "G4", "F4", "E4", "D4", "C4"],
+  tone: ["A5"],
+};
+
+function buildMessage(freqs, noteDurSec, fs) {
+  const perNote = Math.floor(fs * noteDurSec);
+  const out = new Float32Array(freqs.length * perNote);
+  let idx = 0;
+  for (const f of freqs) {
+    for (let i = 0; i < perNote; i++, idx++) {
+      out[idx] = Math.sin(2 * Math.PI * f * (i / fs));
+    }
+  }
+  return out;
+}
+
+function makeRng(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+function gaussian(rng) {
+  let u = 0, v = 0;
+  while (u === 0) u = rng();
+  while (v === 0) v = rng();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+function fmModulate(message, fs, deviationHz, noiseLevel, seed) {
+  const n = message.length;
+  const re = new Float64Array(n);
+  const im = new Float64Array(n);
+  const rng = makeRng(seed || 42);
+  let phase = 0;
+  for (let i = 0; i < n; i++) {
+    phase += 2 * Math.PI * deviationHz * message[i] / fs;
+    re[i] = Math.cos(phase);
+    im[i] = Math.sin(phase);
+    if (noiseLevel > 0) {
+      re[i] += noiseLevel * gaussian(rng) / Math.SQRT2;
+      im[i] += noiseLevel * gaussian(rng) / Math.SQRT2;
+    }
+  }
+  return { re, im };
+}
+
+function demodFM(re, im, fs, cutoffHz) {
+  const n = re.length;
+  const inst = new Float64Array(Math.max(0, n - 1));
+  for (let i = 1; i < n; i++) {
+    const real = re[i] * re[i - 1] + im[i] * im[i - 1];
+    const imag = im[i] * re[i - 1] - re[i] * im[i - 1];
+    inst[i - 1] = Math.atan2(imag, real) * fs / (2 * Math.PI);
+  }
+  // 移動平均ローパス（累積和で高速化）
+  const win = Math.max(1, Math.round(fs / Math.max(1, cutoffHz)));
+  const out = new Float64Array(inst.length);
+  let acc = 0;
+  for (let i = 0; i < inst.length; i++) {
+    acc += inst[i];
+    if (i >= win) acc -= inst[i - win];
+    out[i] = acc / Math.min(win, i + 1);
+  }
+  let peak = 1e-12;
+  for (const v of out) peak = Math.max(peak, Math.abs(v));
+  for (let i = 0; i < out.length; i++) out[i] /= peak;
+  return out;
+}
+
+function fft(re, im) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) {
+      [re[i], re[j]] = [re[j], re[i]];
+      [im[i], im[j]] = [im[j], im[i]];
+    }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = -2 * Math.PI / len;
+    const wr = Math.cos(ang), wi = Math.sin(ang);
+    for (let i = 0; i < n; i += len) {
+      let cwr = 1, cwi = 0;
+      for (let j = 0; j < len / 2; j++) {
+        const ur = re[i + j], ui = im[i + j];
+        const vr = re[i + j + len / 2] * cwr - im[i + j + len / 2] * cwi;
+        const vi = re[i + j + len / 2] * cwi + im[i + j + len / 2] * cwr;
+        re[i + j] = ur + vr; im[i + j] = ui + vi;
+        re[i + j + len / 2] = ur - vr; im[i + j + len / 2] = ui - vi;
+        const nwr = cwr * wr - cwi * wi;
+        cwi = cwr * wi + cwi * wr;
+        cwr = nwr;
+      }
+    }
+  }
+}
+
+function spectrumDb(re, im, decimate, fftSize) {
+  const step = decimate;
+  const fre = new Float64Array(fftSize);
+  const fim = new Float64Array(fftSize);
+  for (let i = 0; i < fftSize; i++) {
+    const src = i * step;
+    const win = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (fftSize - 1));
+    fre[i] = (re[src] || 0) * win;
+    fim[i] = (im[src] || 0) * win;
+  }
+  fft(fre, fim);
+  const mags = new Array(fftSize);
+  for (let i = 0; i < fftSize; i++) {
+    mags[i] = 20 * Math.log10(Math.hypot(fre[i], fim[i]) + 1e-9);
+  }
+  return mags;
+}
+// ==== DSP-CORE-END ====
+
+const $ = (id) => document.getElementById(id);
+const els = {
+  melody: $("melody"), deviation: $("deviation"), deviationVal: $("deviationVal"),
+  noise: $("noise"), noiseVal: $("noiseVal"), status: $("status"),
+  runBtn: $("runBtn"), playOrigBtn: $("playOrigBtn"), playDemodBtn: $("playDemodBtn"), stopBtn: $("stopBtn"),
+  spectrumCanvas: $("spectrumCanvas"), waveCanvas: $("waveCanvas"),
+};
+
+let lastMessage = null;
+let lastDemod = null;
+let audioCtx = null;
+let currentSource = null;
+
+function setStatus(message, isError) {
+  els.status.textContent = message || "";
+  els.status.className = isError ? "error" : "";
+}
+
+function drawSpectrum(re, im) {
+  const canvas = els.spectrumCanvas;
+  const ctx = canvas.getContext("2d");
+  const W2 = canvas.width, H2 = canvas.height;
+  ctx.fillStyle = "#0d1b24";
+  ctx.fillRect(0, 0, W2, H2);
+  const N = 8192;
+  const mags = spectrumDb(re, im, 4, N);
+  const fsDec = FS_IQ / 4;
+  ctx.strokeStyle = "#7fd4ff";
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  for (let i = 0; i < N; i++) {
+    const srcIdx = (i + N / 2) % N; // fftshift: 負周波数を左へ
+    const db = mags[srcIdx];
+    const x = (i / (N - 1)) * W2;
+    const y = H2 - ((db + 90) / 110) * H2;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.fillStyle = "#9fd8ff";
+  ctx.font = "12px sans-serif";
+  ctx.fillText("-15kHz", 8, 16);
+  ctx.fillText("0", W2 / 2 - 4, 16);
+  ctx.fillText("+15kHz", W2 - 52, 16);
+  ctx.fillText("スペクトル（中心=0Hz）。偏差を大きくすると幅が広がります", 8, H2 - 8);
+}
+
+function drawWaveform(samples, rateLabel) {
+  const canvas = els.waveCanvas;
+  const ctx = canvas.getContext("2d");
+  const W2 = canvas.width, H2 = canvas.height;
+  ctx.fillStyle = "#0d1b24";
+  ctx.fillRect(0, 0, W2, H2);
+  ctx.strokeStyle = "#ffd479";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  const stride = Math.max(1, Math.floor(samples.length / W2));
+  for (let x = 0; x < W2; x++) {
+    const v = samples[Math.min(samples.length - 1, x * stride)] || 0;
+    const y = H2 / 2 - v * (H2 / 2 - 8);
+    if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.fillStyle = "#ffe1a8";
+  ctx.font = "12px sans-serif";
+  ctx.fillText("復調後の波形（" + rateLabel + "）", 8, 16);
+}
+
+function stopPlayback() {
+  if (currentSource) {
+    try { currentSource.stop(); } catch (e) { /* 停止済みは無視 */ }
+    currentSource = null;
+  }
+  els.stopBtn.disabled = true;
+}
+
+function playSamples(samples, rate) {
+  stopPlayback();
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  const buffer = audioCtx.createBuffer(1, samples.length, rate);
+  const channel = buffer.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) channel[i] = samples[i];
+  currentSource = audioCtx.createBufferSource();
+  currentSource.buffer = buffer;
+  currentSource.connect(audioCtx.destination);
+  currentSource.onended = () => { els.stopBtn.disabled = true; };
+  currentSource.start();
+  els.stopBtn.disabled = false;
+}
+
+function runExperiment() {
+  const notes = MELODIES[els.melody.value] || MELODIES.cooleys;
+  const noteDur = els.melody.value === "tone" ? 2.0 : 0.25;
+  const deviation = Number(els.deviation.value);
+  const noise = Number(els.noise.value);
+  setStatus("実験中…（信号の生成と復調を計算しています）");
+  // UIスレッドを止めないよう少し遅らせてから計算する
+  setTimeout(() => {
+    try {
+      const message = buildMessage(notes.map(noteFreq), noteDur, FS_IQ);
+      const iq = fmModulate(message, FS_IQ, deviation, noise, 42);
+      const demod = demodFM(iq.re, iq.im, FS_IQ, 3000);
+      lastMessage = message;
+      lastDemod = demod;
+      drawSpectrum(iq.re, iq.im);
+      drawWaveform(Array.from(demod.filter((_, i) => i % 10 === 0)), (FS_IQ / 10) + "Hzに間引き");
+      els.playOrigBtn.disabled = false;
+      els.playDemodBtn.disabled = false;
+      setStatus("完了しました。下のボタンで「元の音」と「復調した音」を聴き比べられます。");
+    } catch (e) {
+      setStatus("実験に失敗しました：" + e.message, true);
+    }
+  }, 30);
+}
+
+function syncLabels() {
+  els.deviationVal.textContent = "±" + Number(els.deviation.value).toLocaleString() + " Hz";
+  els.noiseVal.textContent = Number(els.noise.value).toFixed(2);
+}
+
+els.runBtn.addEventListener("click", runExperiment);
+els.playOrigBtn.addEventListener("click", () => {
+  if (!lastMessage) return;
+  const dec = [];
+  for (let i = 0; i < lastMessage.length; i += 10) dec.push(lastMessage[i]);
+  playSamples(dec, FS_IQ / 10);
+  setStatus("元のメッセージ（変調前）を再生中…");
+});
+els.playDemodBtn.addEventListener("click", () => {
+  if (!lastDemod) return;
+  const dec = [];
+  for (let i = 0; i < lastDemod.length; i += 10) dec.push(lastDemod[i]);
+  playSamples(dec, FS_IQ / 10);
+  setStatus("復調した音声を再生中…");
+});
+els.stopBtn.addEventListener("click", () => {
+  stopPlayback();
+  setStatus("再生を停止しました。");
+});
+for (const el of [els.melody, els.deviation, els.noise]) {
+  el.addEventListener("input", syncLabels);
+  el.addEventListener("change", syncLabels);
+}
+syncLabels();
+</script>
+</body>
+</html>

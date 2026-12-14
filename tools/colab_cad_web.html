@@ -3,9 +3,13 @@
   Colab CAD Web UI（静的ページ・単体完結）
   目的: 寸法パラメータから CadQuery のコード片を生成し、模式図で寸法対応を確認する。
        実際の立体（STEP/STL）の生成は Colab 版ノートブックで行う（ブラウザではCADカーネルを動かさない）。
-  入力: part type（plate/bracket）, width/depth/thickness/hole_diameter（mm）
+  部品の種類:
+    plate（穴あき板）, bracket（L字ブラケット）,
+    cuttingboard（まな板・木工）, shelf（棚板・木工）, pegboard（ペグボード・木工）,
+    mallet（木槌・木工）, woodbox（木箱・木工）
+  入力: 種別ごとの寸法パラメータ（mm）。種別ごとにラベルと範囲が切り替わる。
   出力: CadQuery コード片（コピー / .py ダウンロード）、模式図SVG
-  関連: Colab版ノートブック tools/colab_cad.ipynb（原典）
+  関連: Colab版ノートブック tools/colab_cad.ipynb（原典・export_part ヘルパーの定義元）
 -->
 <html lang="ja">
 <head>
@@ -34,6 +38,7 @@
   a { color: #20639b; }
   footer { color: #6b7c88; font-size: 0.85rem; line-height: 1.7; margin-top: 8px; }
   .hint { color: #6b7c88; font-size: 0.9rem; line-height: 1.7; }
+  .field[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -41,6 +46,7 @@
   <h1>Colab CAD Web UI</h1>
   <p class="lead">
     部品の種類と寸法を選ぶと、模式図と CadQuery のコード片がその場で生成されます。
+    木工向けに、まな板・棚板・ペグボード・木槌・木箱も選べます。
     実際の立体（STEP/STL）は、生成したコードを Colab 版ノートブックで実行して作ります。
   </p>
 
@@ -51,25 +57,30 @@
         <select id="partType" aria-label="部品の種類">
           <option value="plate">穴あきの板</option>
           <option value="bracket">L字ブラケット（金具）</option>
+          <option value="cuttingboard">まな板（木工）</option>
+          <option value="shelf">棚板（木工・ダボ穴つき）</option>
+          <option value="pegboard">ペグボード（木工）</option>
+          <option value="mallet">木槌（木工）</option>
+          <option value="woodbox">木箱（木工）</option>
         </select>
 
-        <div style="margin-top:16px">
-          <label for="width">幅 <span class="val" id="widthVal"></span></label>
+        <div style="margin-top:16px" id="rowWidth">
+          <label for="width"><span id="lblWidth">幅</span> <span class="val" id="widthVal"></span></label>
           <input type="range" id="width" min="40" max="150" step="5" value="80">
         </div>
-        <div style="margin-top:12px">
-          <label for="depth">奥行き <span class="val" id="depthVal"></span></label>
+        <div style="margin-top:12px" id="rowDepth">
+          <label for="depth"><span id="lblDepth">奥行き</span> <span class="val" id="depthVal"></span></label>
           <input type="range" id="depth" min="30" max="120" step="5" value="50">
         </div>
-        <div style="margin-top:12px">
-          <label for="thickness">厚み <span class="val" id="thicknessVal"></span></label>
+        <div style="margin-top:12px" id="rowThickness">
+          <label for="thickness"><span id="lblThickness">厚み</span> <span class="val" id="thicknessVal"></span></label>
           <input type="range" id="thickness" min="4" max="20" step="1" value="8">
         </div>
-        <div style="margin-top:12px">
-          <label for="hole">穴径 <span class="val" id="holeVal"></span></label>
+        <div style="margin-top:12px" id="rowHole">
+          <label for="hole"><span id="lblHole">穴径</span> <span class="val" id="holeVal"></span></label>
           <input type="range" id="hole" min="6" max="40" step="1" value="20">
         </div>
-        <p class="hint">※ 穴径が奥行きに近い値だと穴がはみ出します。模式図の赤い警告を見ながら調整してください。</p>
+        <p class="hint" id="typeHint"></p>
       </div>
       <div>
         <label>模式図（寸法の対応確認用）</label>
@@ -98,7 +109,7 @@
   <footer>
     CADライブラリ：<a href="https://cadquery.readthedocs.io/" target="_blank" rel="noopener">CadQuery</a> ／
     Colab版ノートブック：<a href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/tools/colab_cad.ipynb" target="_blank" rel="noopener">colab_cad.ipynb</a><br>
-    模式図は寸法の対応確認用であり、実際の投影図はノートブックで生成します。
+    模式図は寸法の対応確認用であり、実際の投影図はノートブックで生成します。木材の木目や反りはCADに含まれません（材料選びは別途ご確認ください）。
   </footer>
 </div>
 
@@ -107,18 +118,87 @@
 
 const els = {
   partType: document.getElementById("partType"),
-  width: document.getElementById("width"),
-  depth: document.getElementById("depth"),
-  thickness: document.getElementById("thickness"),
-  hole: document.getElementById("hole"),
-  widthVal: document.getElementById("widthVal"),
-  depthVal: document.getElementById("depthVal"),
-  thicknessVal: document.getElementById("thicknessVal"),
-  holeVal: document.getElementById("holeVal"),
-  svg: document.getElementById("schematic"),
-  codeOut: document.getElementById("codeOut"),
+  width: document.getElementById("width"), depth: document.getElementById("depth"),
+  thickness: document.getElementById("thickness"), hole: document.getElementById("hole"),
+  lblWidth: document.getElementById("lblWidth"), lblDepth: document.getElementById("lblDepth"),
+  lblThickness: document.getElementById("lblThickness"), lblHole: document.getElementById("lblHole"),
+  rowHole: document.getElementById("rowHole"), typeHint: document.getElementById("typeHint"),
+  widthVal: document.getElementById("widthVal"), depthVal: document.getElementById("depthVal"),
+  thicknessVal: document.getElementById("thicknessVal"), holeVal: document.getElementById("holeVal"),
+  svg: document.getElementById("schematic"), codeOut: document.getElementById("codeOut"),
   status: document.getElementById("status"),
 };
+
+// 種別ごとのスライダー定義（ラベル・範囲・初期値）。hole が null の種別では穴径スライダーを隠す。
+const TYPE_CONFIG = {
+  plate: {
+    width: { label: "幅", min: 40, max: 150, step: 5, def: 80 },
+    depth: { label: "奥行き", min: 30, max: 120, step: 5, def: 50 },
+    thickness: { label: "厚み", min: 4, max: 20, step: 1, def: 8 },
+    hole: { label: "穴径", min: 6, max: 40, step: 1, def: 20 },
+    hint: "",
+  },
+  bracket: {
+    width: { label: "幅", min: 40, max: 150, step: 5, def: 70 },
+    depth: { label: "奥行き（ベース）", min: 30, max: 120, step: 5, def: 40 },
+    thickness: { label: "板厚", min: 4, max: 20, step: 1, def: 6 },
+    hole: { label: "穴径（立ち上がり側）", min: 6, max: 40, step: 1, def: 8 },
+    hint: "ベース側の穴は、穴径の75%で2つあけます（生成コード内の計算式）。",
+  },
+  cuttingboard: {
+    width: { label: "長さ", min: 200, max: 450, step: 10, def: 320 },
+    depth: { label: "幅", min: 120, max: 300, step: 10, def: 200 },
+    thickness: { label: "厚み", min: 10, max: 30, step: 1, def: 18 },
+    hole: { label: "持ち手穴の直径", min: 20, max: 60, step: 2, def: 36 },
+    hint: "持ち手穴は端から15mm以上離して配置します。四隅は大きめの角丸（R）で、持ったときの当たりをやわらげます。",
+  },
+  shelf: {
+    width: { label: "長さ", min: 300, max: 1200, step: 50, def: 600 },
+    depth: { label: "奥行き", min: 150, max: 400, step: 10, def: 250 },
+    thickness: { label: "厚み", min: 12, max: 30, step: 1, def: 18 },
+    hole: { label: "棚ダボ穴の直径", min: 4, max: 12, step: 1, def: 5 },
+    hint: "両端から30mmの位置を起点に、50mm間隔でダボ穴を並べます（棚板を支えるダボピン用）。穴径5mmが一般的です。",
+  },
+  pegboard: {
+    width: { label: "幅", min: 200, max: 900, step: 25, def: 450 },
+    depth: { label: "高さ", min: 200, max: 900, step: 25, def: 450 },
+    thickness: { label: "厚み", min: 6, max: 18, step: 1, def: 9 },
+    hole: { label: "穴径", min: 4, max: 12, step: 1, def: 6 },
+    hint: "穴の間隔は25mm固定です。フック類は25mmピッチの市販品がそのまま使えます。",
+  },
+  mallet: {
+    width: { label: "頭の長さ", min: 90, max: 180, step: 5, def: 120 },
+    depth: { label: "頭の直径", min: 50, max: 90, step: 1, def: 65 },
+    thickness: { label: "柄の直径", min: 24, max: 40, step: 1, def: 32 },
+    hole: { label: "柄の長さ", min: 180, max: 320, step: 10, def: 240 },
+    hint: "頭と柄は円柱同士の接合です。柄の上端は頭の中心まで差し込む形にしています（現物では柄を打ち込む穴を作る想定です）。",
+  },
+  woodbox: {
+    width: { label: "幅（外側）", min: 150, max: 500, step: 10, def: 300 },
+    depth: { label: "奥行き（外側）", min: 150, max: 400, step: 10, def: 220 },
+    thickness: { label: "板の厚み", min: 6, max: 24, step: 1, def: 12 },
+    hole: { label: "高さ（外側）", min: 100, max: 300, step: 10, def: 180 },
+    hint: "底板＋4枚の側板で組む箱です。継ぎ方は生成コードの板の組み合わせで決まります（指組みなどは別途アレンジしてください）。",
+  },
+};
+
+function applyTypeConfig(type) {
+  const cfg = TYPE_CONFIG[type];
+  const bindings = [
+    ["width", els.width, els.lblWidth],
+    ["depth", els.depth, els.lblDepth],
+    ["thickness", els.thickness, els.lblThickness],
+    ["hole", els.hole, els.lblHole],
+  ];
+  for (const [key, input, labelEl] of bindings) {
+    const c = cfg[key];
+    if (!c) continue;
+    input.min = c.min; input.max = c.max; input.step = c.step; input.value = c.def;
+    labelEl.textContent = c.label;
+  }
+  els.rowHole.hidden = !cfg.hole;
+  els.typeHint.textContent = cfg.hint || "";
+}
 
 function params() {
   return {
@@ -131,22 +211,94 @@ function params() {
 }
 
 function filletRadius(p) {
-  // 厚みより小さい角丸に抑えて、生成コードが失敗しにくいようにする
   return Math.max(0.5, Math.min(3, p.thickness / 2 - 0.1));
+}
+
+function shelfPoints(p) {
+  const pts = [];
+  for (let x = -p.width / 2 + 30; x <= p.width / 2 - 29; x += 50) {
+    pts.push([x, p.depth / 2 - 15]);
+    pts.push([x, -p.depth / 2 + 15]);
+  }
+  return pts;
 }
 
 function generateCode(p) {
   const r = filletRadius(p).toFixed(1);
   if (p.type === "bracket") {
-    const wallHole = p.hole;
     const baseHole = Math.max(4, Math.round(p.hole * 0.75));
-    return `# L字ブラケット（幅${p.width} × 奥行き${p.depth} × 厚み${p.thickness}、穴径${p.hole}）
+    return `# L字ブラケット（幅${p.width} × 奥行き${p.depth} × 板厚${p.thickness}、穴径${p.hole}）
 base = cq.Workplane("XY").box(${p.width}, ${p.depth}, ${p.thickness}, centered=(True, True, False))
 wall = cq.Workplane("XY").box(${p.width}, ${p.thickness}, 40, centered=(True, True, False)).translate((0, ${p.depth / 2 - p.thickness / 2}, ${p.thickness}))
 bracket = base.union(wall)
-bracket = bracket.faces(">Z").workplane().hole(${wallHole})
+bracket = bracket.faces(">Z").workplane().hole(${p.hole})
 bracket = bracket.faces("<Z").workplane().pushPoints([(-20, 0), (20, 0)]).hole(${baseHole})
 info = export_part(bracket, "l_bracket")
+show_svg(info["svg"] if info else None)`;
+  }
+  if (p.type === "cuttingboard") {
+    const cornerR = Math.round(Math.min(20, p.depth / 2 - 1, p.width / 2 - 1));
+    const holeX = Math.round(p.width / 2 - p.hole / 2 - 15);
+    return `# まな板（長さ${p.width} × 幅${p.depth} × 厚み${p.thickness}、持ち手穴${p.hole}）
+board = (
+    cq.Workplane("XY")
+    .box(${p.width}, ${p.depth}, ${p.thickness})
+    .edges("|Z").fillet(${cornerR})
+    .faces(">Z").workplane().center(${holeX}, 0).hole(${p.hole})
+)
+info = export_part(board, "cutting_board")
+show_svg(info["svg"] if info else None)`;
+  }
+  if (p.type === "shelf") {
+    const pts = shelfPoints(p).map(([x, y]) => `(${x}, ${y})`).join(", ");
+    return `# 棚板（長さ${p.width} × 奥行き${p.depth} × 厚み${p.thickness}、ダボ穴${p.hole}）
+shelf = (
+    cq.Workplane("XY")
+    .box(${p.width}, ${p.depth}, ${p.thickness})
+    .faces(">Z").workplane().pushPoints([${pts}]).hole(${p.hole})
+)
+info = export_part(shelf, "shelf_board")
+show_svg(info["svg"] if info else None)`;
+  }
+  if (p.type === "pegboard") {
+    return `# ペグボード（幅${p.width} × 高さ${p.depth} × 厚み${p.thickness}、穴径${p.hole}、間隔25mm）
+pts = []
+x = -${p.width} / 2 + 12.5
+while x <= ${p.width} / 2 - 12:
+    y = -${p.depth} / 2 + 12.5
+    while y <= ${p.depth} / 2 - 12:
+        pts.append((x, y))
+        y += 25
+    x += 25
+pegboard = (
+    cq.Workplane("XY")
+    .box(${p.width}, ${p.depth}, ${p.thickness})
+    .faces(">Z").workplane().pushPoints(pts).hole(${p.hole})
+)
+info = export_part(pegboard, "pegboard")
+show_svg(info["svg"] if info else None)`;
+  }
+  if (p.type === "mallet") {
+    const headR = p.depth / 2;
+    const handleR = p.thickness / 2;
+    return `# 木槌（頭の長さ${p.width} × 頭径${p.depth}、柄径${p.thickness} × 柄の長さ${p.hole}）
+head = cq.Workplane(obj=cq.Solid.makeCylinder(${headR}, ${p.width}, cq.Vector(${-p.width / 2}, 0, 0), cq.Vector(1, 0, 0)))
+handle = cq.Workplane(obj=cq.Solid.makeCylinder(${handleR}, ${p.hole}, cq.Vector(0, 0, ${-p.hole + headR * 0.5}), cq.Vector(0, 0, 1)))
+mallet = head.union(handle)
+info = export_part(mallet, "mallet")
+show_svg(info["svg"] if info else None)`;
+  }
+  if (p.type === "woodbox") {
+    const t = p.thickness;
+    const h = p.hole; // 高さ
+    return `# 木箱（幅${p.width} × 奥行き${p.depth} × 高さ${h}、板厚${t}）
+bottom = cq.Workplane("XY").box(${p.width}, ${p.depth}, ${t}, centered=(True, True, False))
+front = cq.Workplane("XY").box(${p.width}, ${t}, ${h}, centered=(True, True, False)).translate((0, ${p.depth / 2 - t / 2}, ${t}))
+back = cq.Workplane("XY").box(${p.width}, ${t}, ${h}, centered=(True, True, False)).translate((0, ${-p.depth / 2 + t / 2}, ${t}))
+left = cq.Workplane("XY").box(${t}, ${p.depth - 2 * t}, ${h}, centered=(True, True, False)).translate(${-p.width / 2 + t / 2}, 0, ${t})
+right = cq.Workplane("XY").box(${t}, ${p.depth - 2 * t}, ${h}, centered=(True, True, False)).translate(${p.width / 2 - t / 2}, 0, ${t})
+wood_box = bottom.union(front).union(back).union(left).union(right)
+info = export_part(wood_box, "wood_box")
 show_svg(info["svg"] if info else None)`;
   }
   return `# 穴あきの板（幅${p.width} × 奥行き${p.depth} × 厚み${p.thickness}、穴径${p.hole}）
@@ -160,25 +312,36 @@ info = export_part(plate, "plate_with_hole")
 show_svg(info["svg"] if info else None)`;
 }
 
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
-
 function drawSchematic(p) {
   const W = 320, H = 220;
-  const scale = Math.min((W - 80) / p.width, (H - 80) / p.depth);
-  const wPx = p.width * scale, dPx = p.depth * scale;
-  const x0 = (W - wPx) / 2, y0 = (H - dPx) / 2;
   const cx = W / 2, cy = H / 2;
-  const holeR = Math.max(3, (p.hole / 2) * scale);
-  const tooBig = p.hole >= Math.min(p.width, p.depth);
-
   let svg = "";
-  if (p.type === "bracket") {
-    // L字の側面図（ベース＋立ち上がり）＋ベース上面の穴位置の模式
+  let warn = "";
+
+  if (p.type === "mallet") {
+    const scale = Math.min((W - 70) / p.width, (H - 70) / p.hole);
+    const headW = p.width * scale, headH = p.depth * scale;
+    const handleW = Math.max(8, p.thickness * scale), handleH = p.hole * scale;
+    const headY = 34;
+    svg += `<rect x="${cx - headW / 2}" y="${headY}" width="${headW}" height="${headH}" rx="${headH / 2}" fill="#dbe9f3" stroke="#20639b" stroke-width="1.5"/>`;
+    svg += `<rect x="${cx - handleW / 2}" y="${headY + headH / 2}" width="${handleW}" height="${handleH}" fill="#dbe9f3" stroke="#20639b" stroke-width="1.5"/>`;
+    svg += `<text x="${cx}" y="${headY + headH + handleH + 22}" text-anchor="middle" font-size="12" fill="#20639b">側面図：頭 ${p.width}×φ${p.depth} / 柄 φ${p.thickness}×${p.hole}</text>`;
+  } else if (p.type === "woodbox") {
+    const scale = Math.min((W - 80) / p.width, (H - 80) / p.depth);
+    const wPx = p.width * scale, dPx = p.depth * scale;
+    const tPx = Math.max(3, p.thickness * scale);
+    const x0 = cx - wPx / 2, y0 = cy - dPx / 2;
+    svg += `<rect x="${x0}" y="${y0}" width="${wPx}" height="${dPx}" fill="#dbe9f3" stroke="#20639b" stroke-width="1.5"/>`;
+    svg += `<rect x="${x0 + tPx}" y="${y0 + tPx}" width="${wPx - 2 * tPx}" height="${dPx - 2 * tPx}" fill="#fff" stroke="#20639b" stroke-width="1.2"/>`;
+    svg += `<text x="${cx}" y="${y0 - 12}" text-anchor="middle" font-size="12" fill="#20639b">上面図：${p.width}×${p.depth}mm・高さ${p.hole}mm・板厚${p.thickness}mm</text>`;
+  } else if (p.type === "bracket") {
+    const scale = Math.min((W - 80) / p.width, (H - 80) / p.depth);
+    const wPx = p.width * scale, dPx = p.depth * scale;
     const tPx = Math.max(4, p.thickness * scale);
     const wallH = 40 * scale;
+    const x0 = cx - wPx / 2, y0 = cy - dPx / 2;
     const baseY = y0 + dPx - tPx;
+    const holeR = Math.max(3, (p.hole / 2) * scale);
     svg += `<rect x="${x0}" y="${baseY}" width="${wPx}" height="${tPx}" fill="#dbe9f3" stroke="#20639b" stroke-width="1.5"/>`;
     svg += `<rect x="${x0}" y="${baseY - wallH}" width="${wPx}" height="${wallH}" fill="#dbe9f3" stroke="#20639b" stroke-width="1.5"/>`;
     svg += `<circle cx="${cx}" cy="${baseY - wallH / 2}" r="${holeR}" fill="#fff" stroke="#b3261e" stroke-width="1.5"/>`;
@@ -186,19 +349,54 @@ function drawSchematic(p) {
     svg += `<circle cx="${x0 + wPx * 0.7}" cy="${baseY + tPx / 2}" r="${Math.max(2.5, holeR * 0.75)}" fill="#fff" stroke="#b3261e" stroke-width="1.2"/>`;
     svg += `<text x="${cx}" y="${y0 - 12}" text-anchor="middle" font-size="12" fill="#20639b">幅 ${p.width}mm（前面図）</text>`;
   } else {
-    svg += `<rect x="${x0}" y="${y0}" width="${wPx}" height="${dPx}" rx="6" fill="#dbe9f3" stroke="#20639b" stroke-width="1.5"/>`;
-    svg += `<circle cx="${cx}" cy="${cy}" r="${holeR}" fill="#fff" stroke="#b3261e" stroke-width="1.5"/>`;
-    svg += `<text x="${cx}" y="${y0 - 12}" text-anchor="middle" font-size="12" fill="#20639b">幅 ${p.width}mm × 奥行き ${p.depth}mm（上面図）</text>`;
-    svg += `<text x="${cx}" y="${y0 + dPx + 20}" text-anchor="middle" font-size="12" fill="#b3261e">穴径 ${p.hole}mm / 厚み ${p.thickness}mm</text>`;
+    const scale = Math.min((W - 80) / p.width, (H - 80) / p.depth);
+    const wPx = p.width * scale, dPx = p.depth * scale;
+    const x0 = cx - wPx / 2, y0 = cy - dPx / 2;
+    const rx = p.type === "cuttingboard" ? Math.min(20 * scale, dPx / 3) : 6;
+    svg += `<rect x="${x0}" y="${y0}" width="${wPx}" height="${dPx}" rx="${rx}" fill="#dbe9f3" stroke="#20639b" stroke-width="1.5"/>`;
+    if (p.type === "plate") {
+      const holeR = Math.max(3, (p.hole / 2) * scale);
+      svg += `<circle cx="${cx}" cy="${cy}" r="${holeR}" fill="#fff" stroke="#b3261e" stroke-width="1.5"/>`;
+      svg += `<text x="${cx}" y="${y0 - 12}" text-anchor="middle" font-size="12" fill="#20639b">幅 ${p.width}mm × 奥行き ${p.depth}mm（上面図）</text>`;
+      svg += `<text x="${cx}" y="${y0 + dPx + 20}" text-anchor="middle" font-size="12" fill="#b3261e">穴径 ${p.hole}mm / 厚み ${p.thickness}mm</text>`;
+      if (p.hole >= Math.min(p.width, p.depth)) warn = "穴径が大きすぎます。穴径を小さくしてください。";
+    } else if (p.type === "cuttingboard") {
+      const holeR = Math.max(4, (p.hole / 2) * scale);
+      const hx = x0 + wPx - holeR - 15 * scale;
+      svg += `<circle cx="${hx}" cy="${cy}" r="${holeR}" fill="#fff" stroke="#b3261e" stroke-width="1.5"/>`;
+      svg += `<text x="${cx}" y="${y0 - 12}" text-anchor="middle" font-size="12" fill="#20639b">長さ ${p.width}mm × 幅 ${p.depth}mm（上面図）</text>`;
+      svg += `<text x="${cx}" y="${y0 + dPx + 20}" text-anchor="middle" font-size="12" fill="#b3261e">持ち手穴 φ${p.hole}mm / 厚み ${p.thickness}mm</text>`;
+      if (p.hole + 30 > p.depth) warn = "持ち手穴が幅からはみ出す大きさです。穴径を小さくしてください。";
+    } else if (p.type === "shelf") {
+      const pts = shelfPoints(p);
+      const holeR = Math.max(2, (p.hole / 2) * scale);
+      for (const [px, py] of pts) {
+        svg += `<circle cx="${cx + px * scale}" cy="${cy - py * scale}" r="${holeR}" fill="#fff" stroke="#b3261e" stroke-width="1"/>`;
+      }
+      svg += `<text x="${cx}" y="${y0 - 12}" text-anchor="middle" font-size="12" fill="#20639b">長さ ${p.width}mm × 奥行き ${p.depth}mm（上面図）</text>`;
+      svg += `<text x="${cx}" y="${y0 + dPx + 20}" text-anchor="middle" font-size="12" fill="#b3261e">ダボ穴 φ${p.hole}mm / 厚み ${p.thickness}mm</text>`;
+    } else if (p.type === "pegboard") {
+      const pitch = 25;
+      const holeR = Math.max(2, (p.hole / 2) * scale);
+      for (let x = -p.width / 2 + 12.5; x <= p.width / 2 - 12; x += pitch) {
+        for (let y = -p.depth / 2 + 12.5; y <= p.depth / 2 - 12; y += pitch) {
+          svg += `<circle cx="${cx + x * scale}" cy="${cy - y * scale}" r="${holeR}" fill="#fff" stroke="#b3261e" stroke-width="0.8"/>`;
+        }
+      }
+      svg += `<text x="${cx}" y="${y0 - 12}" text-anchor="middle" font-size="12" fill="#20639b">幅 ${p.width}mm × 高さ ${p.depth}mm（正面図）</text>`;
+      svg += `<text x="${cx}" y="${y0 + dPx + 20}" text-anchor="middle" font-size="12" fill="#b3261e">穴 φ${p.hole}mm・間隔25mm / 厚み ${p.thickness}mm</text>`;
+    }
   }
-  if (tooBig) {
-    svg += `<text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="12" fill="#b3261e">穴が板からはみ出す大きさです。穴径を小さくしてください。</text>`;
+  if (warn) {
+    svg += `<text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="12" fill="#b3261e">${warn}</text>`;
   }
   els.svg.innerHTML = svg;
-  els.status.textContent = tooBig
-    ? "穴径が大きすぎます。生成コードも参考値です（穴が板からはみ出します）。"
-    : "模式図を更新しました。コードをコピーして Colab で実行できます。";
-  els.status.className = tooBig ? "error" : "";
+
+  if (p.type === "pegboard" && p.hole >= 25) {
+    warn = "穴径が間隔（25mm）以上です。穴同士がつながります。";
+  }
+  els.status.textContent = warn || "模式図を更新しました。コードをコピーして Colab で実行できます。";
+  els.status.className = warn ? "error" : "";
 }
 
 function refresh() {
@@ -211,7 +409,11 @@ function refresh() {
   els.codeOut.textContent = generateCode(p);
 }
 
-for (const el of [els.partType, els.width, els.depth, els.thickness, els.hole]) {
+els.partType.addEventListener("change", () => {
+  applyTypeConfig(els.partType.value);
+  refresh();
+});
+for (const el of [els.width, els.depth, els.thickness, els.hole]) {
   el.addEventListener("input", refresh);
   el.addEventListener("change", refresh);
 }
@@ -228,15 +430,19 @@ document.getElementById("copyBtn").addEventListener("click", async () => {
 });
 
 document.getElementById("downloadBtn").addEventListener("click", () => {
-  const p = params();
+  const names = {
+    plate: "plate_with_hole", bracket: "l_bracket", cuttingboard: "cutting_board",
+    shelf: "shelf_board", pegboard: "pegboard", mallet: "mallet", woodbox: "wood_box",
+  };
   const blob = new Blob([els.codeOut.textContent + "\n"], { type: "text/x-python;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = (p.type === "bracket" ? "l_bracket" : "plate_with_hole") + ".py";
+  a.download = (names[els.partType.value] || "part") + ".py";
   a.click();
   URL.revokeObjectURL(a.href);
 });
 
+applyTypeConfig(els.partType.value);
 refresh();
 </script>
 </body>
