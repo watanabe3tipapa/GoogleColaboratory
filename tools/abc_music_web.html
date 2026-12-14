@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<!--
+  ABC Music Web UI（静的ページ・単体完結）
+  目的: ABC記法（テキストで書く楽譜）をブラウザ上で書いて・描画して・再生して・保存する。
+  描画/再生: abcjs（CDN: https://cdn.jsdelivr.net/npm/abcjs@6/dist/abcjs-basic-min.js）
+  入力: ABCテキスト（X:/T:/M:/L:/K: ヘッダと音名の並び）
+  出力: 楽譜表示 / .abc ダウンロード
+  関連: Colab版ノートブック tools/abc_music_colab.ipynb（原典・例の出典）
+-->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ABC Music Web UI — ColabでもMusic-abc記法が使えるよ</title>
+<script src="https://cdn.jsdelivr.net/npm/abcjs@6/dist/abcjs-basic-min.js"></script>
+<style>
+  :root { color-scheme: light; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+         margin: 0; background: #f4f6f8; color: #1f2a33; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 8px 0 4px; }
+  .lead { color: #4a5a66; margin: 0 0 20px; line-height: 1.7; }
+  .panel { background: #fff; border: 1px solid #d8e0e6; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
+  textarea { width: 100%; min-height: 220px; padding: 10px; font-family: ui-monospace, Menlo, Consolas, monospace;
+             font-size: 0.95rem; line-height: 1.5; border: 1px solid #b8c6d1; border-radius: 6px; box-sizing: border-box; }
+  select { padding: 10px; font-size: 1rem; border: 1px solid #b8c6d1; border-radius: 6px; }
+  button { padding: 10px 18px; font-size: 0.95rem; border: 1px solid #20639b; background: #20639b; color: #fff; border-radius: 6px; cursor: pointer; }
+  button.sub { background: #fff; color: #20639b; }
+  button:disabled { background: #9db8cc; border-color: #9db8cc; cursor: not-allowed; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 12px; }
+  .row .grow { flex: 1 1 240px; }
+  #status { min-height: 1.5em; margin: 8px 0 0; color: #20639b; }
+  #status.error { color: #b3261e; }
+  #score svg { width: 100%; height: auto; }
+  a { color: #20639b; }
+  footer { color: #6b7c88; font-size: 0.85rem; line-height: 1.7; margin-top: 8px; }
+  .hint { color: #6b7c88; font-size: 0.9rem; line-height: 1.7; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ABC Music Web UI</h1>
+  <p class="lead">
+    ABC記法（文字で書く楽譜）をそのまま貼り付けるか、例を選ぶと、すぐに楽譜が描かれます。
+    再生ボタンで音も確認でき、<code>.abc</code> ファイルとして保存できます。コードを書き換える必要はありません。
+  </p>
+
+  <div class="panel">
+    <div class="row">
+      <div class="grow">
+        <label for="preset">例を選ぶ</label>
+        <select id="preset" aria-label="例を選ぶ">
+          <option value="cooleys">Cooley's Reel（お気に入りの一曲）</option>
+          <option value="scale">ドレミの音階</option>
+          <option value="frog">かえるのうた（歌詞つき）</option>
+          <option value="chords">コードネームのお試し</option>
+          <option value="blank">空白から書く</option>
+        </select>
+      </div>
+      <button id="render" type="button">楽譜を描く</button>
+      <button id="play" type="button" class="sub">▶ 再生</button>
+      <button id="stop" type="button" class="sub" disabled>■ 停止</button>
+      <button id="download" type="button" class="sub">.abc をダウンロード</button>
+    </div>
+    <label for="abc">ABCテキスト</label>
+    <textarea id="abc" spellcheck="false" aria-label="ABCテキスト"></textarea>
+    <p id="status" role="status" aria-live="polite"></p>
+    <p class="hint">
+      書き方の基本：<code>C D E</code> は音名、数字は長さ（<code>2</code>で2倍）、<code>|</code> は小節の区切り、
+      <code>"Em"</code> はコードネーム、<code>w:</code> 行は歌詞です。冒頭の <code>K:</code>（調）・<code>M:</code>（拍子）・<code>L:</code>（標準の長さ）で曲の前提を決めます。
+    </p>
+  </div>
+
+  <div class="panel">
+    <div id="score"><p class="hint">「楽譜を描く」を押すと、ここに楽譜が表示されます。</p></div>
+  </div>
+
+  <footer>
+    記法の標準：ABC notation ／ 描画・再生：<a href="https://paulrosen.github.io/abcjs/" target="_blank" rel="noopener">abcjs</a><br>
+    Colab版（ノートブック）：<a href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/tools/abc_music_colab.ipynb" target="_blank" rel="noopener">abc_music_colab.ipynb</a> /
+    リポジトリ：<a href="https://github.com/watanabe3tipapa/GoogleColaboratory" target="_blank" rel="noopener">GoogleColaboratory</a>
+  </footer>
+</div>
+
+<script>
+"use strict";
+
+const PRESETS = {
+  cooleys: `X:1
+T:Cooley's Reel
+M:4/4
+L:1/8
+K:Emin
+|:D2|"Em"EBBA B2 EB|\\
+    ~B2 AB dBAG|\\
+    "D"FDAD BDAD|\\
+    FDAD dAFD|
+"Em"EBBA B2 EB|\\
+    B2 AB defg|\\
+    "D"afe^c dBAF|\\
+    "Em"DEFD E2:|
+|:gf|"Em"eB B2 efge|\\
+    eB B2 gedB|\\
+    "D"A2 FA DAFA|\\
+    A2 FA defg|
+"Em"eB B2 eBgB|\\
+    eB B2 defg|\\
+    "D"afe^c dBAF|\\
+    "Em"DEFD E2:|`,
+  scale: `X:1
+T:ドレミの音階（Cメジャー）
+M:4/4
+L:1/4
+K:C
+C D E F | G A B c | c2 B2 | A G F E | D2 C2 |`,
+  frog: `X:1
+T:かえるのうた
+M:2/4
+L:1/4
+K:C
+G, A, B, C | D D E D | C B, A, B, | C2 C2 |
+w:ぐわぐわぐわぐわ ぐわぐわぐわぐわ
+w:ぐわぐわぐわぐわ ぐわぐわぐわぐわ`,
+  chords: `X:1
+T:和音進行のお試し
+M:4/4
+L:1/4
+K:G
+"G" B,2 D2 | "C" E2 G2 | "D" F2 A2 | "G" B,2 G2 |
+w:そ〜ら〜    の〜上〜`,
+  blank: `X:1
+T:私のメロディ
+M:4/4
+L:1/4
+K:C
+C D E F | G2 - |]
+`
+};
+
+const abcEl = document.getElementById("abc");
+const presetEl = document.getElementById("preset");
+const statusEl = document.getElementById("status");
+const scoreEl = document.getElementById("score");
+const playBtn = document.getElementById("play");
+const stopBtn = document.getElementById("stop");
+
+function setStatus(message, isError) {
+  statusEl.textContent = message || "";
+  statusEl.className = isError ? "error" : "";
+}
+
+function stopPlayback() {
+  try {
+    if (window.ABCJS && ABCJS.synth && ABCJS.synth.stop) ABCJS.synth.stop();
+  } catch (e) { /* 再生未初期化時は無視 */ }
+  stopBtn.disabled = true;
+}
+
+function renderScore() {
+  const tune = abcEl.value;
+  if (!window.ABCJS) {
+    scoreEl.textContent = "";
+    const pre = document.createElement("pre");
+    pre.textContent = tune;
+    scoreEl.appendChild(pre);
+    setStatus("描画ライブラリ（abcjs）を読み込めませんでした。通信環境を確認してください。", true);
+    return null;
+  }
+  try {
+    const parsed = ABCJS.parseOnly(tune);
+    const errors = (parsed && parsed[0] && parsed[0].error) ? parsed : null;
+    const visual = ABCJS.renderAbc("score", tune, { responsive: true, staffwidth: 740 });
+    if (errors) {
+      setStatus("譜面は描画されましたが、記法の誤りの可能性があります。音名・小節数を確認してください。", true);
+    } else {
+      setStatus("描画しました。音名を書き換えて「楽譜を描く」を押すと、すぐ確認できます。");
+    }
+    return visual;
+  } catch (e) {
+    scoreEl.innerHTML = "";
+    const pre = document.createElement("pre");
+    pre.textContent = tune;
+    scoreEl.appendChild(pre);
+    setStatus("描画に失敗しました：" + e.message + "（冒頭の X: / T: / M: / L: / K: と音名の並びを確認してください）", true);
+    return null;
+  }
+}
+
+async function playScore() {
+  if (!window.ABCJS || !ABCJS.synth) {
+    setStatus("このブラウザでは再生機能を使えません。楽譜の表示と .abc 保存は利用できます。", true);
+    return;
+  }
+  try {
+    stopPlayback();
+    playBtn.disabled = true;
+    setStatus("再生を準備しています…");
+    const visual = renderScore();
+    if (ABCJS.synth.init) {
+      await ABCJS.synth.init({ audioContext: new (window.AudioContext || window.webkitAudioContext)(), displayStartvoicing: true });
+    }
+    if (visual && visual[0]) {
+      await ABCJS.synth.prime(visual[0], "synth");
+    }
+    if (ABCJS.synth.start) {
+      await ABCJS.synth.start();
+    }
+    stopBtn.disabled = false;
+    setStatus("再生中…（止める場合は「停止」を押してください）");
+  } catch (e) {
+    playBtn.disabled = false;
+    setStatus("再生できませんでした：" + e.message + "（ブラウザの自動再生制限の可能性があります）", true);
+  }
+}
+
+function downloadAbc() {
+  const blob = new Blob([abcEl.value], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  const titleMatch = abcEl.value.match(/^T:\s*(.+)$/m);
+  const base = titleMatch ? titleMatch[1].trim().replace(/[^\w\-ぁ-んァ-ヶー一-龠]+/g, "_") : "melody";
+  a.href = URL.createObjectURL(blob);
+  a.download = (base || "melody") + ".abc";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  setStatus(".abc ファイルをダウンロードしました。");
+}
+
+presetEl.addEventListener("change", () => {
+  abcEl.value = PRESETS[presetEl.value] || "";
+  stopPlayback();
+  renderScore();
+});
+document.getElementById("render").addEventListener("click", () => { stopPlayback(); renderScore(); });
+playBtn.addEventListener("click", playScore);
+stopBtn.addEventListener("click", () => { stopPlayback(); playBtn.disabled = false; setStatus("再生を停止しました。"); });
+document.getElementById("download").addEventListener("click", downloadAbc);
+
+// 初期表示：Cooley's Reel を描く
+abcEl.value = PRESETS.cooleys;
+renderScore();
+</script>
+</body>
+</html>

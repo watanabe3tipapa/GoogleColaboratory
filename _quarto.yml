@@ -5,6 +5,8 @@ project:
     - "mcp/*.html"
     - "mcp/*.css"
     - "data/getrails_web.html"
+    - "tools/abc_music_web.html"
+    - "tools/colab_cad_web.html"
   render:
     - "**/*.qmd"
     - "**/*.ipynb"
@@ -13,6 +15,8 @@ project:
     - "!mcp/colab_mcp_marimo_pwa_architecture.ipynb"
     - "!mcp/pwa_colab_connection_guide.ipynb"
     - "!data/getrails.ipynb"
+    - "!tools/abc_music_colab.ipynb"
+    - "!tools/colab_cad.ipynb"
 
 lang: ja
 

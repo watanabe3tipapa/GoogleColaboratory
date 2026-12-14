@@ -32,8 +32,10 @@ Google Colab で使用したノートブックと技術ガイドを、用途ご�
 | mcp | [colab_gui_desktop.ipynb](mcp/colab_gui_desktop.ipynb) | 仮想デスクトップ＋ブラウザ自動化デモ（2026-12静的再点検済み・実機検証は要確認） | 要確認 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/mcp/colab_gui_desktop.ipynb) |
 | verification | [houritsu_git.ipynb](verification/houritsu_git.ipynb) | e-Gov 法令検索 API から法令データを取得し、施行日ごとの Git 履歴として再構築する検証 | 要時間 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/verification/houritsu_git.ipynb) |
 | verification | [lean4_practice.ipynb](verification/lean4_practice.ipynb) | Lean 4 Tutorial「実践」の演習と具体例の Colab 版（Lean を実行して検証・セットアップ確認つき） | 要セットアップ | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/verification/lean4_practice.ipynb) |
-| tools | [abc_music_colab.ipynb](tools/abc_music_colab.ipynb) | ABC記法をColabで描画・保存（音階/童謡/和音/自作メロディ） | 実行可 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/tools/abc_music_colab.ipynb) |
-| tools | [colab_cad.ipynb](tools/colab_cad.ipynb) | CadQueryでパラメトリックCAD（穴あき板/L字金具/STEP・STL書き出し） | 要セットアップ | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/tools/colab_cad.ipynb) |
+| tools | [abc_music_web.html](tools/abc_music_web.html) | ABC記法を描画・再生・保存（Web UI＋Colab版） | 実行可 | [読む](tools/abc_music_web.html) |
+| tools | [abc_music_colab.ipynb](tools/abc_music_colab.ipynb) | ノートブック版 | 実行可 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/tools/abc_music_colab.ipynb) |
+| tools | [colab_cad_web.html](tools/colab_cad_web.html) | CadQueryでパラメトリックCAD（Web UIでコード生成＋Colab版） | 要セットアップ | [読む](tools/colab_cad_web.html) |
+| tools | [colab_cad.ipynb](tools/colab_cad.ipynb) | ノートブック版 | 要セットアップ | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/tools/colab_cad.ipynb) |
 <!-- /GENERATED:TABLE -->
 
 ## ディレクトリ構成

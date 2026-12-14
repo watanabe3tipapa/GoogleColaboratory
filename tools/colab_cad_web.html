@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<!--
+  Colab CAD Web UI（静的ページ・単体完結）
+  目的: 寸法パラメータから CadQuery のコード片を生成し、模式図で寸法対応を確認する。
+       実際の立体（STEP/STL）の生成は Colab 版ノートブックで行う（ブラウザではCADカーネルを動かさない）。
+  入力: part type（plate/bracket）, width/depth/thickness/hole_diameter（mm）
+  出力: CadQuery コード片（コピー / .py ダウンロード）、模式図SVG
+  関連: Colab版ノートブック tools/colab_cad.ipynb（原典）
+-->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colab CAD Web UI — パラメータでコードを生成する</title>
+<style>
+  :root { color-scheme: light; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+         margin: 0; background: #f4f6f8; color: #1f2a33; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 8px 0 4px; }
+  .lead { color: #4a5a66; margin: 0 0 20px; line-height: 1.7; }
+  .panel { background: #fff; border: 1px solid #d8e0e6; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+  label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 0.9rem; }
+  label .val { font-weight: 400; color: #20639b; }
+  input[type="range"] { width: 100%; }
+  select { width: 100%; padding: 10px; font-size: 1rem; border: 1px solid #b8c6d1; border-radius: 6px; box-sizing: border-box; }
+  button { padding: 10px 18px; font-size: 0.95rem; border: 1px solid #20639b; background: #20639b; color: #fff; border-radius: 6px; cursor: pointer; }
+  button.sub { background: #fff; color: #20639b; }
+  pre { background: #102a33; color: #e8f2f7; padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 0.9rem; line-height: 1.55; }
+  #status { min-height: 1.5em; margin: 8px 0 0; color: #20639b; }
+  #status.error { color: #b3261e; }
+  #schematic { width: 100%; height: auto; background: #fbfcfd; border: 1px solid #e3eaef; border-radius: 8px; }
+  a { color: #20639b; }
+  footer { color: #6b7c88; font-size: 0.85rem; line-height: 1.7; margin-top: 8px; }
+  .hint { color: #6b7c88; font-size: 0.9rem; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Colab CAD Web UI</h1>
+  <p class="lead">
+    部品の種類と寸法を選ぶと、模式図と CadQuery のコード片がその場で生成されます。
+    実際の立体（STEP/STL）は、生成したコードを Colab 版ノートブックで実行して作ります。
+  </p>
+
+  <div class="panel">
+    <div class="grid">
+      <div>
+        <label for="partType">部品の種類</label>
+        <select id="partType" aria-label="部品の種類">
+          <option value="plate">穴あきの板</option>
+          <option value="bracket">L字ブラケット（金具）</option>
+        </select>
+
+        <div style="margin-top:16px">
+          <label for="width">幅 <span class="val" id="widthVal"></span></label>
+          <input type="range" id="width" min="40" max="150" step="5" value="80">
+        </div>
+        <div style="margin-top:12px">
+          <label for="depth">奥行き <span class="val" id="depthVal"></span></label>
+          <input type="range" id="depth" min="30" max="120" step="5" value="50">
+        </div>
+        <div style="margin-top:12px">
+          <label for="thickness">厚み <span class="val" id="thicknessVal"></span></label>
+          <input type="range" id="thickness" min="4" max="20" step="1" value="8">
+        </div>
+        <div style="margin-top:12px">
+          <label for="hole">穴径 <span class="val" id="holeVal"></span></label>
+          <input type="range" id="hole" min="6" max="40" step="1" value="20">
+        </div>
+        <p class="hint">※ 穴径が奥行きに近い値だと穴がはみ出します。模式図の赤い警告を見ながら調整してください。</p>
+      </div>
+      <div>
+        <label>模式図（寸法の対応確認用）</label>
+        <svg id="schematic" viewBox="0 0 320 220" role="img" aria-label="模式図"></svg>
+        <p id="status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <label>生成された CadQuery コード（Colab の新規セルに貼って実行）</label>
+    <pre id="codeOut"></pre>
+    <div style="display:flex; gap:12px; flex-wrap:wrap">
+      <button id="copyBtn" type="button">コードをコピー</button>
+      <button id="downloadBtn" type="button" class="sub">.py をダウンロード</button>
+      <a href="https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/tools/colab_cad.ipynb" target="_blank" rel="noopener">
+        <button type="button" class="sub">Colab版ノートブックを開く</button>
+      </a>
+    </div>
+    <p class="hint">
+      使い方：上のコードをコピー → Colab 版ノートブックの新しいセルに貼って実行 → STEP/STL/SVG が <code>outputs</code> フォルダに書き出されます。
+      寸法を変えたいときは、このページで選び直してコードを貼り直すだけです。
+    </p>
+  </div>
+
+  <footer>
+    CADライブラリ：<a href="https://cadquery.readthedocs.io/" target="_blank" rel="noopener">CadQuery</a> ／
+    Colab版ノートブック：<a href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/tools/colab_cad.ipynb" target="_blank" rel="noopener">colab_cad.ipynb</a><br>
+    模式図は寸法の対応確認用であり、実際の投影図はノートブックで生成します。
+  </footer>
+</div>
+
+<script>
+"use strict";
+
+const els = {
+  partType: document.getElementById("partType"),
+  width: document.getElementById("width"),
+  depth: document.getElementById("depth"),
+  thickness: document.getElementById("thickness"),
+  hole: document.getElementById("hole"),
+  widthVal: document.getElementById("widthVal"),
+  depthVal: document.getElementById("depthVal"),
+  thicknessVal: document.getElementById("thicknessVal"),
+  holeVal: document.getElementById("holeVal"),
+  svg: document.getElementById("schematic"),
+  codeOut: document.getElementById("codeOut"),
+  status: document.getElementById("status"),
+};
+
+function params() {
+  return {
+    type: els.partType.value,
+    width: Number(els.width.value),
+    depth: Number(els.depth.value),
+    thickness: Number(els.thickness.value),
+    hole: Number(els.hole.value),
+  };
+}
+
+function filletRadius(p) {
+  // 厚みより小さい角丸に抑えて、生成コードが失敗しにくいようにする
+  return Math.max(0.5, Math.min(3, p.thickness / 2 - 0.1));
+}
+
+function generateCode(p) {
+  const r = filletRadius(p).toFixed(1);
+  if (p.type === "bracket") {
+    const wallHole = p.hole;
+    const baseHole = Math.max(4, Math.round(p.hole * 0.75));
+    return `# L字ブラケット（幅${p.width} × 奥行き${p.depth} × 厚み${p.thickness}、穴径${p.hole}）
+base = cq.Workplane("XY").box(${p.width}, ${p.depth}, ${p.thickness}, centered=(True, True, False))
+wall = cq.Workplane("XY").box(${p.width}, ${p.thickness}, 40, centered=(True, True, False)).translate((0, ${p.depth / 2 - p.thickness / 2}, ${p.thickness}))
+bracket = base.union(wall)
+bracket = bracket.faces(">Z").workplane().hole(${wallHole})
+bracket = bracket.faces("<Z").workplane().pushPoints([(-20, 0), (20, 0)]).hole(${baseHole})
+info = export_part(bracket, "l_bracket")
+show_svg(info["svg"] if info else None)`;
+  }
+  return `# 穴あきの板（幅${p.width} × 奥行き${p.depth} × 厚み${p.thickness}、穴径${p.hole}）
+plate = (
+    cq.Workplane("XY")
+    .box(${p.width}, ${p.depth}, ${p.thickness})
+    .faces(">Z").workplane().hole(${p.hole})
+    .edges("|Z").fillet(${r})
+)
+info = export_part(plate, "plate_with_hole")
+show_svg(info["svg"] if info else None)`;
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function drawSchematic(p) {
+  const W = 320, H = 220;
+  const scale = Math.min((W - 80) / p.width, (H - 80) / p.depth);
+  const wPx = p.width * scale, dPx = p.depth * scale;
+  const x0 = (W - wPx) / 2, y0 = (H - dPx) / 2;
+  const cx = W / 2, cy = H / 2;
+  const holeR = Math.max(3, (p.hole / 2) * scale);
+  const tooBig = p.hole >= Math.min(p.width, p.depth);
+
+  let svg = "";
+  if (p.type === "bracket") {
+    // L字の側面図（ベース＋立ち上がり）＋ベース上面の穴位置の模式
+    const tPx = Math.max(4, p.thickness * scale);
+    const wallH = 40 * scale;
+    const baseY = y0 + dPx - tPx;
+    svg += `<rect x="${x0}" y="${baseY}" width="${wPx}" height="${tPx}" fill="#dbe9f3" stroke="#20639b" stroke-width="1.5"/>`;
+    svg += `<rect x="${x0}" y="${baseY - wallH}" width="${wPx}" height="${wallH}" fill="#dbe9f3" stroke="#20639b" stroke-width="1.5"/>`;
+    svg += `<circle cx="${cx}" cy="${baseY - wallH / 2}" r="${holeR}" fill="#fff" stroke="#b3261e" stroke-width="1.5"/>`;
+    svg += `<circle cx="${x0 + wPx * 0.3}" cy="${baseY + tPx / 2}" r="${Math.max(2.5, holeR * 0.75)}" fill="#fff" stroke="#b3261e" stroke-width="1.2"/>`;
+    svg += `<circle cx="${x0 + wPx * 0.7}" cy="${baseY + tPx / 2}" r="${Math.max(2.5, holeR * 0.75)}" fill="#fff" stroke="#b3261e" stroke-width="1.2"/>`;
+    svg += `<text x="${cx}" y="${y0 - 12}" text-anchor="middle" font-size="12" fill="#20639b">幅 ${p.width}mm（前面図）</text>`;
+  } else {
+    svg += `<rect x="${x0}" y="${y0}" width="${wPx}" height="${dPx}" rx="6" fill="#dbe9f3" stroke="#20639b" stroke-width="1.5"/>`;
+    svg += `<circle cx="${cx}" cy="${cy}" r="${holeR}" fill="#fff" stroke="#b3261e" stroke-width="1.5"/>`;
+    svg += `<text x="${cx}" y="${y0 - 12}" text-anchor="middle" font-size="12" fill="#20639b">幅 ${p.width}mm × 奥行き ${p.depth}mm（上面図）</text>`;
+    svg += `<text x="${cx}" y="${y0 + dPx + 20}" text-anchor="middle" font-size="12" fill="#b3261e">穴径 ${p.hole}mm / 厚み ${p.thickness}mm</text>`;
+  }
+  if (tooBig) {
+    svg += `<text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="12" fill="#b3261e">穴が板からはみ出す大きさです。穴径を小さくしてください。</text>`;
+  }
+  els.svg.innerHTML = svg;
+  els.status.textContent = tooBig
+    ? "穴径が大きすぎます。生成コードも参考値です（穴が板からはみ出します）。"
+    : "模式図を更新しました。コードをコピーして Colab で実行できます。";
+  els.status.className = tooBig ? "error" : "";
+}
+
+function refresh() {
+  const p = params();
+  els.widthVal.textContent = p.width + "mm";
+  els.depthVal.textContent = p.depth + "mm";
+  els.thicknessVal.textContent = p.thickness + "mm";
+  els.holeVal.textContent = p.hole + "mm";
+  drawSchematic(p);
+  els.codeOut.textContent = generateCode(p);
+}
+
+for (const el of [els.partType, els.width, els.depth, els.thickness, els.hole]) {
+  el.addEventListener("input", refresh);
+  el.addEventListener("change", refresh);
+}
+
+document.getElementById("copyBtn").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(els.codeOut.textContent);
+    els.status.textContent = "コードをコピーしました。Colab の新しいセルに貼り付けて実行してください。";
+    els.status.className = "";
+  } catch (e) {
+    els.status.textContent = "コピーできませんでした。コードを手動で選択してコピーしてください。";
+    els.status.className = "error";
+  }
+});
+
+document.getElementById("downloadBtn").addEventListener("click", () => {
+  const p = params();
+  const blob = new Blob([els.codeOut.textContent + "\n"], { type: "text/x-python;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = (p.type === "bracket" ? "l_bracket" : "plate_with_hole") + ".py";
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+refresh();
+</script>
+</body>
+</html>
