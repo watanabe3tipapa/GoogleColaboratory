@@ -392,7 +392,7 @@ footer {
 <header>
   <div class="header-inner">
     <h1>Colab MCP Server <span>×</span> marimo <span>×</span> PWA<br>連携アーキテクチャ探査</h1>
-    <p class="subtitle">Google Colab上で動作するMCPサーバ（marimo）と、専用PWAクライアントアプリとの間で連携作業を実現するための手法調査と推奨構成の提案</p>
+    <p class="subtitle">Google Colab上で動作するMCPサーバー（marimo）と、専用PWAクライアントアプリとの間で連携作業を実現するための手法調査と推奨構成の提案</p>
     <div class="meta">
       <span>📅 2026年9月8日</span>
       <span>📝 技術調査レポート</span>
@@ -418,12 +418,12 @@ footer {
     </tr>
     <tr>
       <td><strong>colab-mcp</strong><br><span style="font-size:0.85em;color:var(--muted)">(googlecolab/colab-mcp)</span></td>
-      <td>ローカルマシンで動くMCPサーバ。ローカルエージェント（Claude Code, Gemini CLIなど）と、ブラウザ内のColabセッションを橋渡しする。</td>
+      <td>ローカルマシンで動くMCPサーバー。ローカルエージェント（Claude Code, Gemini CLIなど）と、ブラウザ内のColabセッションを橋渡しする。</td>
       <td><strong>PWA（ブラウザ）から直接使う設計ではない</strong>。ローカル→Colabの方向性が前提。</td>
     </tr>
     <tr>
       <td><strong>marimo</strong></td>
-      <td>Pythonのリアクティブノートブック。<code>--mcp</code> フラグ付きで起動すると、<strong>MCPサーバとして機能</strong>し、<code>/mcp/server</code> エンドポイントを提供する。</td>
+      <td>Pythonのリアクティブノートブック。<code>--mcp</code> フラグ付きで起動すると、<strong>MCPサーバーとして機能</strong>し、<code>/mcp/server</code> エンドポイントを提供する。</td>
       <td>Colab上で <code>marimo edit --mcp --headless</code> で起動可能。</td>
     </tr>
     <tr>
@@ -441,7 +441,7 @@ footer {
     </div>
     <div class="compare-item">
       <h4>🌐 CORS</h4>
-      <p>ブラウザから別オリジンのMCPサーバにアクセスする場合、CORS対応が必須。</p>
+      <p>ブラウザから別オリジンのMCPサーバーにアクセスする場合、CORS対応が必須。</p>
     </div>
     <div class="compare-item">
       <h4>📡 MCPトランスポート</h4>
@@ -463,7 +463,7 @@ footer {
   <!-- Pattern A -->
   <div class="card">
     <span class="pattern-label">Pattern A</span>
-    <h3>PWA → Colab上のmarimo MCPサーバ（直接HTTP接続）</h3>
+    <h3>PWA → Colab上のmarimo MCPサーバー（直接HTTP接続）</h3>
     <p>最もシンプルな構成。PWAがブラウザ内のMCPクライアントとして、Colab上のmarimoのMCPエンドポイントに直接接続する。</p>
 
     <div class="arch-diagram">
@@ -472,7 +472,7 @@ footer {
       <span class="box marimo">Colab上のmarimo (MCP Server)</span>
     </div>
 
-    <h4>Colab側（サーバ）</h4>
+    <h4>Colab側（サーバー）</h4>
     <pre>!pip -q install -U "marimo[mcp]"
 
 import secrets
@@ -482,7 +482,7 @@ PORT = 8888
 TOKEN = secrets.token_urlsafe(16)
 NOTEBOOK = "/content/notebook.py"
 
-# バックグラウンドでmarimo MCPサーバを起動
+# バックグラウンドでmarimo MCPサーバーを起動
 !marimo edit {NOTEBOOK}   --headless   --host 0.0.0.0   --port {PORT}   --token-password "{TOKEN}"   --mcp   --mcp-allow-remote   > /content/marimo.log 2>&1 &
 
 # プロキシURL取得
@@ -519,7 +519,7 @@ function App() {
   <div class="card">
     <span class="pattern-label">Pattern B</span>
     <h3>公開トンネル経由で接続（ngrok / Cloudflare Tunnel）</h3>
-    <p>Colab上のmarimo MCPサーバを、外部からアクセス可能なURLに公開し、PWAからそこに接続する。</p>
+    <p>Colab上のmarimo MCPサーバーを、外部からアクセス可能なURLに公開し、PWAからそこに接続する。</p>
 
     <div class="arch-diagram">
       <span class="box pwa">PWA (MCP Client)</span>
@@ -555,8 +555,8 @@ print(f"Public URL: {public_url}/mcp/server?access_token={TOKEN}")
   <!-- Pattern C -->
   <div class="card">
     <span class="pattern-label">Pattern C</span>
-    <h3>PWAがMCPサーバ、ColabがMCPクライアント（逆方向）</h3>
-    <p><code>@teatak/mcp-server-browser</code> のように、<strong>PWA側がMCPサーバ</strong>となり、Colab側（Python）から接続して作業を指示する構成。</p>
+    <h3>PWAがMCPサーバー、ColabがMCPクライアント（逆方向）</h3>
+    <p><code>@teatak/mcp-server-browser</code> のように、<strong>PWA側がMCPサーバー</strong>となり、Colab側（Python）から接続して作業を指示する構成。</p>
 
     <div class="arch-diagram">
       <span class="box colab">Colab (Python MCP Client)</span>
@@ -564,7 +564,7 @@ print(f"Public URL: {public_url}/mcp/server?access_token={TOKEN}")
       <span class="box pwa">PWA (MCP Server in Browser)</span>
     </div>
 
-    <h4>PWA側（MCPサーバ）</h4>
+    <h4>PWA側（MCPサーバー）</h4>
     <pre>import { createServer } from "@teatak/mcp-server-browser";
 
 const server = createServer({
@@ -587,7 +587,7 @@ server.connect();</pre>
     <div class="table-wrap"><table>
       <tr><th>観点</th><th>評価</th></tr>
       <tr><td>メリット</td><td>PWAの能力（カメラ、GPS、通知、IndexedDBなど）をColab/Python側から利用可能。人間の確認を挟みやすい。</td></tr>
-      <tr><td>デメリット</td><td>ブリッジサーバ（WebSocket中継）が別途必要。データの流れが逆になるため、ノートブック操作をPWAから行う用途には不向き。</td></tr>
+      <tr><td>デメリット</td><td>ブリッジサーバー（WebSocket中継）が別途必要。データの流れが逆になるため、ノートブック操作をPWAから行う用途には不向き。</td></tr>
     </table></div>
   </div>
 
@@ -627,7 +627,7 @@ server.connect();</pre>
   <h3>実装ステップ</h3>
   <ol class="step-list">
     <li>
-      <strong>Colab上でmarimo MCPサーバを起動</strong>
+      <strong>Colab上でmarimo MCPサーバーを起動</strong>
       <pre>!pip -q install -U "marimo[mcp]"
 
 import secrets
@@ -743,7 +743,7 @@ export function McpClient() {
   <div class="compare-grid">
     <div class="compare-item">
       <h4>📦 marimo-mcp<br><span style="font-size:0.8em;color:var(--muted)">(Vladisluv12/marimo-mcp)</span></h4>
-      <p>実行中のmarimoノートブックを<strong>自動検出</strong>し、読み取り・編集・実行ツールを公開するMCPサーバ。Colab上で動作さることで、より細かいノートブック操作が可能。</p>
+      <p>実行中のmarimoノートブックを<strong>自動検出</strong>し、読み取り・編集・実行ツールを公開するMCPサーバー。Colab上で動作さることで、より細かいノートブック操作が可能。</p>
     </div>
     <div class="compare-item">
       <h4>🪄 marimo-magic</h4>
@@ -769,11 +769,11 @@ export function McpClient() {
     </tr>
     <tr>
       <td>PWAからColab上のmarimoを直接操作したい</td>
-      <td><strong>パターンA / B</strong>（marimo MCPサーバをHTTP/SSEで公開）</td>
+      <td><strong>パターンA / B</strong>（marimo MCPサーバーをHTTP/SSEで公開）</td>
     </tr>
     <tr>
       <td>PWAの機能（カメラ、センサー）をColab/Pythonに使わせたい</td>
-      <td><strong>パターンC</strong>（PWAがMCPサーバ）</td>
+      <td><strong>パターンC</strong>（PWAがMCPサーバー）</td>
     </tr>
     <tr>
       <td>Google公式のColab連携を最大限活用したい</td>

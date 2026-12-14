@@ -360,6 +360,36 @@
       "rendered": false
     },
     {
+      "category": "tools",
+      "kind": "guide",
+      "title": "Colabでイントロ当てクイズ",
+      "tag": "quiz",
+      "description": "70s/80sビルボード・ヒットソングのイントロ当てクイズ。原曲音源ではなく冒頭モチーフ（足踏みリズム・ベースリフ・アルペジオ）を合成音で再現して出題し、Web版UIとColab版ノートブックの両方で遊べます。",
+      "readme_description": "イントロ当てクイズ（70s/80sヒット曲のモチーフ再現・Web UI＋Colab版）",
+      "format": "HTML + .ipynb",
+      "metric_label": "Theme",
+      "metric_value": "70s–80s Hits",
+      "status": "実行可",
+      "path": "tools/intro_quiz_web.html",
+      "notebook_path": "tools/intro_quiz_colab.ipynb",
+      "rendered": false
+    },
+    {
+      "category": "tools",
+      "kind": "guide",
+      "title": "Colabでバイオリズム",
+      "tag": "biorhythm",
+      "description": "生年月日から23日（身体）・28日（感情）・33日（知性）周期のバイオリズムを計算しグラフ化するツール。Web版UIとColab版ノートブックの両方で使え、科学的根拠への注意書きつき。",
+      "readme_description": "バイオリズム計算（23/28/33日周期・Web UI＋Colab版）",
+      "format": "HTML + .ipynb",
+      "metric_label": "Cycles",
+      "metric_value": "23/28/33d",
+      "status": "実行可",
+      "path": "tools/biorhythm_web.html",
+      "notebook_path": "tools/biorhythm_colab.ipynb",
+      "rendered": false
+    },
+    {
       "category": "nobel",
       "kind": "guide",
       "title": "硤合不斉自己触媒反応（Soai反応）",

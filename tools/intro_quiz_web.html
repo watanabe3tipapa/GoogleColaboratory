@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<!--
+  Colabでイントロ当てクイズ Web UI（静的ページ・単体完結）
+  題材: 1970〜80年代のビルボード・ヒットソングの「冒頭モチーフ」
+       （We Will Rock You / Billie Jean / Hotel California / Dancing Queen / Another One Bites the Dust）
+  方法: 原曲音源・原曲メロディの引用ではなく、イントロの特徴（リズム/ベースリフ/アルペジオ）を
+       WebAudioで合成して再生する。各楽曲の権利は原権利者に帰属する。
+  関連: Colab版ノートブック tools/intro_quiz_colab.ipynb（Python合成版）
+-->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colabでイントロ当てクイズ（70s/80sビルボード・ヒット編）Web UI</title>
+<style>
+  :root { color-scheme: light; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+         margin: 0; background: #f4f6f8; color: #1f2a33; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 8px 0 4px; }
+  h2 { font-size: 1.15rem; margin: 4px 0 12px; }
+  .lead { color: #4a5a66; margin: 0 0 20px; line-height: 1.7; }
+  .panel { background: #fff; border: 1px solid #d8e0e6; border-radius: 8px; padding: 18px; margin-bottom: 16px; }
+  .progress { height: 10px; background: #e3eaef; border-radius: 5px; overflow: hidden; margin-bottom: 16px; }
+  .progress > div { height: 100%; background: #20639b; width: 0%; transition: width .3s; }
+  .choices { display: grid; gap: 10px; margin-top: 14px; }
+  .choice { text-align: left; padding: 14px 16px; font-size: 1.05rem; background: #fff; color: #1f2a33;
+            border: 1px solid #b8c6d1; border-radius: 8px; cursor: pointer; }
+  .choice:hover { border-color: #20639b; }
+  .choice.correct { background: #e0f2e4; border-color: #2e7d32; }
+  .choice.wrong { background: #fdecea; border-color: #b3261e; }
+  .choice:disabled { cursor: default; opacity: .85; }
+  button { padding: 12px 20px; font-size: 1rem; border: 1px solid #20639b; background: #20639b; color: #fff; border-radius: 8px; cursor: pointer; }
+  button.sub { background: #fff; color: #20639b; }
+  button:disabled { background: #9db8cc; border-color: #9db8cc; cursor: not-allowed; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  #feedback { line-height: 1.8; margin-top: 14px; display: none; }
+  #feedback.show { display: block; }
+  #status { min-height: 1.5em; margin: 8px 0 0; color: #20639b; }
+  #status.error { color: #b3261e; }
+  .scoreboard { font-weight: 700; color: #20639b; }
+  a { color: #20639b; }
+  footer { color: #6b7c88; font-size: 0.85rem; line-height: 1.8; margin-top: 8px; }
+  .hint { color: #6b7c88; font-size: 0.9rem; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Colabでイントロ当てクイズ</h1>
+  <p class="lead">
+    1970〜80年代のビルボード・ヒットソングの「イントロのモチーフ」だけを聴いて、曲名を当ててください。
+    音はブラウザで合成したもので、原曲の録音ではありません。繰り返し聴いてから答えられます。
+  </p>
+
+  <div class="panel" id="quizPanel">
+    <div class="progress"><div id="progressBar"></div></div>
+    <h2 id="qTitle">Q1</h2>
+    <p class="scoreboard" id="scoreBoard">スコア: 0 / 0</p>
+    <div class="btnrow">
+      <button id="playBtn" type="button">▶ イントロを聴く</button>
+      <button id="stopBtn" type="button" class="sub" disabled>停止</button>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div class="choices" id="choices"></div>
+    <div id="feedback"></div>
+    <div class="btnrow">
+      <button id="nextBtn" type="button" style="display:none">次の問題へ</button>
+    </div>
+  </div>
+
+  <div class="panel" id="resultPanel" style="display:none">
+    <h2>結果</h2>
+    <p id="resultText" style="line-height:1.8"></p>
+    <button id="restartBtn" type="button">最初からもう一度</button>
+  </div>
+
+  <footer>
+    題材：1970〜80年代のビルボード・ヒットソング（各曲の権利は原権利者に帰属します）。<br>
+    Colab版ノートブック：<a href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/tools/intro_quiz_colab.ipynb" target="_blank" rel="noopener">intro_quiz_colab.ipynb</a><br>
+    このページの音は、イントロの特徴（リズム・ベースリフ・アルペジオ）を合成音で再現したもので、原曲のメロディの引用ではありません。
+  </footer>
+</div>
+
+<script>
+"use strict";
+// ==== QUIZ-DATA-START（ノードでも検証可能な純粋データ）====
+const MOTIFS = {
+  "We Will Rock You": {
+    kind: "rhythm", beatSec: 0.57,
+    pattern: ["stomp", "stomp", "clap", null, "stomp", "stomp", "clap", null,
+              "stomp", "stomp", "clap", null, "stomp", "stomp", "clap", "clap"],
+    fact: "足踏み2回＋手拍子1回の繰り返しがイントロです。Queenの1977年のヒット曲で、Billboard Hot100では最高位4位（「We Are the Champions」との両A面）を記録しました。",
+  },
+  "Billie Jean": {
+    kind: "melody", beatSec: 0.51,
+    notes: [["F#2", .25], ["F#2", .25], ["F#3", .25], ["F#2", .25],
+            ["F#2", .25], ["A2", .25], ["B2", .25], ["A2", .25],
+            ["F#2", .25], ["F#2", .25], ["F#3", .25], ["F#2", .25],
+            ["F#2", .25], ["A2", .25], ["B2", .5], [null, .5]],
+    fact: "Michael Jacksonの1983年のヒット曲。冒頭から刻むベースリフが印象的です。Billboard Hot100で1位を記録しました。",
+  },
+  "Hotel California": {
+    kind: "melody", beatSec: 0.8,
+    notes: [["B3", .5], ["D4", .5], ["F#4", .5], ["B4", .5],
+            ["F#4", .5], ["D4", .5], ["B3", .5], ["F#3", .5],
+            ["F#3", .5], ["A3", .5], ["C#4", .5], ["F#4", .5],
+            ["C#4", .5], ["A3", .5], ["F#3", .5], ["F#3", .5],
+            ["A3", .5], ["C#4", .5], ["E4", .5], ["A4", .5],
+            ["E4", .5], ["C#4", .5], ["A3", .5], ["E3", .5],
+            ["G3", .5], ["B3", .5], ["D4", .5], ["G4", .5],
+            ["D4", .5], ["B3", .5], ["G3", .5], ["G3", .5]],
+    fact: "Eaglesの1977年のヒット曲。冒頭はBmから始まるアルペジオの進行（Bm–F#–A–E–G–D–Em–F#）が特徴です。Billboard Hot100で1位を記録しました。",
+  },
+  "Dancing Queen": {
+    kind: "melody", beatSec: 0.6,
+    notes: [["F#3", .25], ["A#3", .25], ["C#4", .25], ["F#4", .25],
+            ["C#4", .25], ["A#3", .25], ["F#3", .25], ["A#3", .25],
+            ["C#4", .25], ["F#4", .25], ["A#4", .25], ["C#5", .25],
+            ["A#4", .25], ["F#4", .25], ["C#4", .25], ["A#3", .25],
+            ["F#3", .5], ["A#3", .5], ["C#4", .5], ["F#4", .5],
+            ["C#4", .5], ["A#3", .5], ["F#3", .5], ["A#3", .5]],
+    fact: "ABBAの1976年のヒット曲。冒頭のピアノのアルペジオが特徴です。Billboard Hot100で1位を記録しました。原曲の調（F#メジャー）で再現しています。",
+  },
+  "Another One Bites the Dust": {
+    kind: "melody", beatSec: 0.52,
+    notes: [["G2", .25], [null, .25], ["G2", .25], ["G2", .25],
+            [null, .5], ["G2", .25], [null, .25], ["G2", .25],
+            [null, .25], ["Bb2", .25], [null, .5], ["G2", .25],
+            [null, .25], ["G2", .25], ["G2", .25], [null, .5]],
+    fact: "Queenの1980年のヒット曲。冒頭のベースリフがそのまま曲の顔になっています。Billboard Hot100で1位を記録しました。",
+  },
+};
+
+const QUESTIONS = [
+  { song: "We Will Rock You", choices: ["Billie Jean", "We Will Rock You", "Dancing Queen", "Hotel California"] },
+  { song: "Billie Jean", choices: ["Dancing Queen", "Hotel California", "Billie Jean", "Another One Bites the Dust"] },
+  { song: "Hotel California", choices: ["Another One Bites the Dust", "Dancing Queen", "Billie Jean", "Hotel California"] },
+  { song: "Dancing Queen", choices: ["Hotel California", "Dancing Queen", "We Will Rock You", "Billie Jean"] },
+  { song: "Another One Bites the Dust", choices: ["We Will Rock You", "Billie Jean", "Another One Bites the Dust", "Hotel California"] },
+];
+// ==== QUIZ-DATA-END ====
+
+const $ = (id) => document.getElementById(id);
+const els = {
+  qTitle: $("qTitle"), scoreBoard: $("scoreBoard"), playBtn: $("playBtn"), stopBtn: $("stopBtn"),
+  choices: $("choices"), feedback: $("feedback"), nextBtn: $("nextBtn"), status: $("status"),
+  progressBar: $("progressBar"), quizPanel: $("quizPanel"), resultPanel: $("resultPanel"),
+  resultText: $("resultText"), restartBtn: $("restartBtn"),
+};
+
+let qIndex = 0;
+let score = 0;
+let answered = false;
+let audioCtx = null;
+let activeNodes = [];
+
+const BASE_SEMITONE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+function noteFreq(name) {
+  const octave = Number(name[name.length - 1]);
+  const semitone = BASE_SEMITONE[name[0]] + (name.includes("#") ? 1 : 0) + (name.includes("b") ? -1 : 0);
+  const midi = (octave + 1) * 12 + semitone;
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+function ensureCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+
+function stopPlayback() {
+  for (const node of activeNodes) {
+    try { node.stop(); } catch (e) { /* 停止済みは無視 */ }
+    try { node.disconnect(); } catch (e) { /* 無視 */ }
+  }
+  activeNodes = [];
+  els.stopBtn.disabled = true;
+}
+
+function playOscTone(freq, startTime, durSec, peakGain) {
+  const ctx = audioCtx;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0, startTime);
+  gain.gain.linearRampToValueAtTime(peakGain, startTime + Math.min(0.02, durSec * 0.2));
+  gain.gain.exponentialRampToValueAtTime(0.12, startTime + Math.max(0.05, durSec * 0.7));
+  gain.gain.exponentialRampToValueAtTime(0.001, startTime + durSec);
+  gain.connect(ctx.destination);
+  const osc1 = ctx.createOscillator();
+  osc1.type = "sine";
+  osc1.frequency.value = freq;
+  osc1.connect(gain);
+  const osc2 = ctx.createOscillator();
+  osc2.type = "sine";
+  osc2.frequency.value = freq * 2;
+  const gain2 = ctx.createGain();
+  gain2.gain.value = 0.35;
+  osc2.connect(gain2);
+  gain2.connect(gain);
+  osc1.start(startTime); osc2.start(startTime);
+  osc1.stop(startTime + durSec + 0.05); osc2.stop(startTime + durSec + 0.05);
+  activeNodes.push(osc1, osc2);
+}
+
+function noiseBuffer(ctx) {
+  const len = Math.floor(ctx.sampleRate * 0.5);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+  return buf;
+}
+let cachedNoise = null;
+
+function playStomp(startTime, isClap) {
+  const ctx = audioCtx;
+  if (isClap) {
+    if (!cachedNoise) cachedNoise = noiseBuffer(ctx);
+    const src = ctx.createBufferSource();
+    src.buffer = cachedNoise;
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 1800;
+    bp.Q.value = 0.9;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.5, startTime);
+    g.gain.exponentialRampToValueAtTime(0.001, startTime + 0.16);
+    src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+    src.start(startTime);
+    src.stop(startTime + 0.25);
+    activeNodes.push(src);
+  } else {
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(110, startTime);
+    osc.frequency.exponentialRampToValueAtTime(55, startTime + 0.12);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.7, startTime);
+    g.gain.exponentialRampToValueAtTime(0.001, startTime + 0.22);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(startTime);
+    osc.stop(startTime + 0.3);
+    activeNodes.push(osc);
+  }
+}
+
+function playCurrentIntro() {
+  const q = QUESTIONS[qIndex];
+  const motif = MOTIFS[q.song];
+  if (!motif) return;
+  ensureCtx();
+  stopPlayback();
+  const t0 = audioCtx.currentTime + 0.08;
+  if (motif.kind === "rhythm") {
+    motif.pattern.forEach((event, i) => {
+      if (!event) return;
+      playStomp(t0 + i * motif.beatSec, event === "clap");
+    });
+  } else {
+    let cursor = t0;
+    for (const [name, beats] of motif.notes) {
+      const dur = beats * motif.beatSec;
+      if (name) playOscTone(noteFreq(name), cursor, dur * 0.95, 0.22);
+      cursor += dur;
+    }
+    els.stopBtn.disabled = false;
+    setTimeout(() => { els.stopBtn.disabled = true; }, Math.max(0, (cursor - t0) * 1000));
+    activeNodes.push({ stop() {}, disconnect() {} }); // stop ボタンの有効化用ダミー
+    els.stopBtn.disabled = false;
+    return;
+  }
+  els.stopBtn.disabled = false;
+  setTimeout(() => { els.stopBtn.disabled = true; }, motif.pattern.length * motif.beatSec * 1000);
+}
+
+function setStatus(message, isError) {
+  els.status.textContent = message || "";
+  els.status.className = isError ? "error" : "";
+}
+
+function showQuestion() {
+  answered = false;
+  const q = QUESTIONS[qIndex];
+  els.qTitle.textContent = "Q" + (qIndex + 1) + " / " + QUESTIONS.length + "：イントロを聴いて曲名を当ててください";
+  els.scoreBoard.textContent = "スコア: " + score + " / " + qIndex;
+  els.progressBar.style.width = ((qIndex) / QUESTIONS.length * 100) + "%";
+  els.feedback.className = "";
+  els.feedback.innerHTML = "";
+  els.nextBtn.style.display = "none";
+  els.choices.innerHTML = "";
+  q.choices.forEach((choice, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "choice";
+    b.textContent = String.fromCharCode(65 + i) + "：" + choice;
+    b.addEventListener("click", () => answer(i, b));
+    els.choices.appendChild(b);
+  });
+  setStatus("「イントロを聴く」を押してから、選択肢を選んでください（何回でも聴けます）。");
+}
+
+function answer(choiceIndex, clickedBtn) {
+  if (answered) return;
+  answered = true;
+  stopPlayback();
+  const q = QUESTIONS[qIndex];
+  const buttons = els.choices.querySelectorAll("button");
+  buttons.forEach((b) => { b.disabled = true; });
+  const correctIndex = q.choices.indexOf(q.song);
+  buttons[correctIndex].classList.add("correct");
+  if (choiceIndex === correctIndex) {
+    score++;
+    els.feedback.innerHTML = "<strong>正解！「" + q.song + "」です。</strong><br>" + MOTIFS[q.song].fact;
+  } else {
+    clickedBtn.classList.add("wrong");
+    els.feedback.innerHTML = "<strong>残念。正解は「" + q.song + "」でした。</strong><br>" + MOTIFS[q.song].fact;
+  }
+  els.feedback.classList.add("show");
+  els.scoreBoard.textContent = "スコア: " + score + " / " + (qIndex + 1);
+  els.progressBar.style.width = ((qIndex + 1) / QUESTIONS.length * 100) + "%";
+  els.nextBtn.style.display = qIndex + 1 < QUESTIONS.length ? "" : "none";
+  if (qIndex + 1 >= QUESTIONS.length) {
+    els.nextBtn.textContent = "結果を見る";
+    els.nextBtn.style.display = "";
+  }
+}
+
+els.playBtn.addEventListener("click", () => {
+  try {
+    playCurrentIntro();
+    setStatus("イントロを再生中…");
+  } catch (e) {
+    setStatus("再生できませんでした：" + e.message, true);
+  }
+});
+els.stopBtn.addEventListener("click", () => { stopPlayback(); setStatus("再生を停止しました。"); });
+els.nextBtn.addEventListener("click", () => {
+  if (qIndex + 1 >= QUESTIONS.length) {
+    els.quizPanel.style.display = "none";
+    els.resultPanel.style.display = "";
+    els.resultText.innerHTML = "最終スコア: <strong>" + score + " / " + QUESTIONS.length + "</strong><br>" +
+      (score === QUESTIONS.length ? "全問正解おめでとうございます！"
+        : "お疲れさまでした。聴き逃した曲は、もう一度聴いてモチーフの特徴を確かめてみてください。");
+    return;
+  }
+  qIndex++;
+  els.nextBtn.textContent = "次の問題へ";
+  showQuestion();
+});
+els.restartBtn.addEventListener("click", () => {
+  qIndex = 0;
+  score = 0;
+  els.resultPanel.style.display = "none";
+  els.quizPanel.style.display = "";
+  els.nextBtn.textContent = "次の問題へ";
+  showQuestion();
+});
+
+showQuestion();
+</script>
+</body>
+</html>

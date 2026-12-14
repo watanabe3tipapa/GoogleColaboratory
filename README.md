@@ -40,6 +40,10 @@ Google Colab で使用したノートブックと技術ガイドを、用途ご�
 | tools | [qrcode_colab.ipynb](tools/qrcode_colab.ipynb) | ノートブック版 | 実行可 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/tools/qrcode_colab.ipynb) |
 | tools | [sdr_web.html](tools/sdr_web.html) | SDR入門（FM合成・復調実験＋Web UI＋実際のラジオ） | 実行可 | [読む](tools/sdr_web.html) |
 | tools | [sdr_colab.ipynb](tools/sdr_colab.ipynb) | ノートブック版 | 実行可 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/tools/sdr_colab.ipynb) |
+| tools | [intro_quiz_web.html](tools/intro_quiz_web.html) | イントロ当てクイズ（70s/80sヒット曲のモチーフ再現・Web UI＋Colab版） | 実行可 | [読む](tools/intro_quiz_web.html) |
+| tools | [intro_quiz_colab.ipynb](tools/intro_quiz_colab.ipynb) | ノートブック版 | 実行可 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/tools/intro_quiz_colab.ipynb) |
+| tools | [biorhythm_web.html](tools/biorhythm_web.html) | バイオリズム計算（23/28/33日周期・Web UI＋Colab版） | 実行可 | [読む](tools/biorhythm_web.html) |
+| tools | [biorhythm_colab.ipynb](tools/biorhythm_colab.ipynb) | ノートブック版 | 実行可 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/tools/biorhythm_colab.ipynb) |
 | nobel | [soai_web.html](nobel/soai_web.html) | 硤合不斉自己触媒反応の学習教材（増幅シミュレーション・年表・クイズ） | 実行可 | [読む](nobel/soai_web.html) |
 | nobel | [soai_colab.ipynb](nobel/soai_colab.ipynb) | ノートブック版 | 実行可 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/nobel/soai_colab.ipynb) |
 <!-- /GENERATED:TABLE -->

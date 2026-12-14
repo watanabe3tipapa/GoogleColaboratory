@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<!--
+  Colabでバイオリズム Web UI（静的ページ・単体完結）
+  目的: 生年月日から23日（身体）/28日（感情）/33日（知性）周期の正弦波を計算し、グラフで見る。
+  注意: バイオリズムは科学的根拠に乏しい占い的理論。娯楽・自己反省の材料であり、
+       医療・仕事・安全に関わる意思決定に使うものではない旨をページ内に明記する。
+  関連: Colab版ノートブック tools/biorhythm_colab.ipynb
+-->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colabでバイオリズム Web UI</title>
+<style>
+  :root { color-scheme: light; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+         margin: 0; background: #f4f6f8; color: #1f2a33; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 8px 0 4px; }
+  h2 { font-size: 1.15rem; margin: 4px 0 12px; }
+  .lead { color: #4a5a66; margin: 0 0 20px; line-height: 1.7; }
+  .panel { background: #fff; border: 1px solid #d8e0e6; border-radius: 8px; padding: 18px; margin-bottom: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
+  input[type="date"], select { width: 100%; padding: 10px; font-size: 1rem; border: 1px solid #b8c6d1; border-radius: 6px; box-sizing: border-box; }
+  button { padding: 10px 16px; font-size: 0.95rem; border: 1px solid #20639b; background: #20639b; color: #fff; border-radius: 6px; cursor: pointer; }
+  button.sub { background: #fff; color: #20639b; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  canvas { width: 100%; height: auto; background: #fbfcfd; border: 1px solid #e3eaef; border-radius: 8px; }
+  .readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 14px; }
+  .readout { border-radius: 8px; padding: 12px 14px; }
+  .readout .name { font-weight: 700; }
+  .readout .val { font-size: 1.3rem; font-weight: 700; }
+  .readout.phys { background: #fdecea; } .readout.emot { background: #e8f0fe; } .readout.intel { background: #e6f4ea; }
+  .warnbox { border: 1px solid #e6c200; background: #fff8e1; border-radius: 8px; padding: 12px 16px; font-size: 0.92rem; line-height: 1.8; margin-bottom: 16px; }
+  #status { min-height: 1.5em; margin: 8px 0 0; color: #20639b; }
+  #status.error { color: #b3261e; }
+  a { color: #20639b; }
+  footer { color: #6b7c88; font-size: 0.85rem; line-height: 1.8; margin-top: 8px; }
+  .hint { color: #6b7c88; font-size: 0.9rem; line-height: 1.7; }
+  .legend span { display: inline-block; margin-right: 14px; font-size: 0.9rem; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Colabでバイオリズム</h1>
+  <p class="lead">
+    生まれた日から、身体（23日）・感情（28日）・知性（33日）の周期が正弦波のように回る、という古典的な考え方です。
+    誕生日と基準日を入れると、3つの曲線とその日の値を計算して表示します。
+  </p>
+
+  <div class="warnbox">
+    <strong>正直な注意：</strong>バイオリズムは科学的根拠に乏しい占い的な理論です。曲線が「不調」を示しても、体調不良の原因や予測を示すものではありません。
+    医療・仕事・安全に関わる意思決定には使わず、自己反省のきっかけや計算の練習として楽しむためのものです。体調に不安がある場合は医療機関にご相談ください。
+  </div>
+
+  <div class="panel">
+    <div class="grid">
+      <div>
+        <label for="birthdate">生年月日</label>
+        <input type="date" id="birthdate" value="1990-01-01">
+        <label for="basedate" style="margin-top:14px">基準日</label>
+        <input type="date" id="basedate">
+        <div class="btnrow">
+          <button id="todayBtn" type="button" class="sub">基準日を今日にする</button>
+          <button id="animBtn" type="button">▶ 描画アニメーションを再生</button>
+        </div>
+        <label for="rangeDays" style="margin-top:14px">表示する日数</label>
+        <select id="rangeDays">
+          <option value="60">60日</option>
+          <option value="90" selected>90日</option>
+          <option value="180">180日</option>
+        </select>
+        <p class="hint">
+          計算式：値(%) = 100 × sin(2π × 生まれてからの日数 / 周期)。誕生日は全て0%から始まります。
+        </p>
+        <p id="status" role="status" aria-live="polite"></p>
+      </div>
+      <div>
+        <label>バイオリズム曲線</label>
+        <canvas id="chart" width="640" height="360"></canvas>
+        <p class="legend" style="margin-top:8px">
+          <span><span class="dot" style="background:#d93025"></span>身体（23日）</span>
+          <span><span class="dot" style="background:#1a73e8"></span>感情（28日）</span>
+          <span><span class="dot" style="background:#188038"></span>知性（33日）</span>
+          <span><span class="dot" style="background:#333"></span>基準日</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="readouts" id="readouts"></div>
+
+    <div class="btnrow">
+      <button id="findBtn" type="button">次の「3つとも好調」な日を探す</button>
+    </div>
+    <p id="findResult" class="hint"></p>
+  </div>
+
+  <footer>
+    Colab版ノートブック：<a href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/tools/biorhythm_colab.ipynb" target="_blank" rel="noopener">biorhythm_colab.ipynb</a>（Python版・グラフつき）<br>
+    型式：身体23日／感情28日／知性の33日周期の正弦波。3周期が一巡する組み合わせは約21252日（23×28×33）です。
+  </footer>
+</div>
+
+<script>
+"use strict";
+// ==== BIO-CORE-START（DOMに依存しない純粋関数。ノードでも検証可能）====
+const CYCLES = [
+  { key: "phys", name: "身体", period: 23, color: "#d93025" },
+  { key: "emot", name: "感情", period: 28, color: "#1a73e8" },
+  { key: "intel", name: "知性", period: 33, color: "#188038" },
+];
+const DAY_MS = 86400000;
+
+function parseDateInput(value) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
+  if (!m) return null;
+  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+}
+
+function biorhythmValues(birthMs, targetMs) {
+  const days = (targetMs - birthMs) / DAY_MS;
+  const out = {};
+  for (const c of CYCLES) {
+    out[c.key] = 100 * Math.sin(2 * Math.PI * days / c.period);
+  }
+  return out;
+}
+
+function findNextDays(birthMs, baseMs) {
+  let allPositive = null;
+  let allHigh = null;
+  for (let delta = 0; delta <= 365; delta++) {
+    const t = baseMs + delta * DAY_MS;
+    const v = biorhythmValues(birthMs, t);
+    const vals = CYCLES.map((c) => v[c.key]);
+    if (allPositive === null && vals.every((x) => x > 0)) allPositive = { delta, values: v };
+    if (allHigh === null && vals.every((x) => x > 50)) allHigh = { delta, values: v };
+    if (allPositive && allHigh) break;
+  }
+  return { allPositive, allHigh };
+}
+// ==== BIO-CORE-END ====
+
+const $ = (id) => document.getElementById(id);
+const els = {
+  birthdate: $("birthdate"), basedate: $("basedate"), rangeDays: $("rangeDays"),
+  chart: $("chart"), readouts: $("readouts"), status: $("status"),
+  findBtn: $("findBtn"), findResult: $("findResult"), todayBtn: $("todayBtn"),
+  animBtn: $("animBtn"),
+};
+let animState = { playing: false, raf: null, startStamp: null, elapsedBefore: 0 };
+
+function fmtDate(ms) {
+  const d = new Date(ms);
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(d.getUTCDate()).padStart(2, "0");
+  return y + "-" + m + "-" + day;
+}
+
+function todayInputValue() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return y + "-" + m + "-" + day;
+}
+
+function levelLabel(v) {
+  if (v > 50) return "好調";
+  if (v > 0) return "普通";
+  if (v > -50) return "やや不調";
+  return "不調";
+}
+
+function drawChart(birthMs, baseMs, rangeDays, uptoMs) {
+  const canvas = els.chart;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  const padL = 44, padR = 14, padT = 16, padB = 30;
+  const startMs = baseMs - 15 * DAY_MS;
+  const endMs = startMs + rangeDays * DAY_MS;
+  const limitMs = uptoMs === undefined ? endMs : Math.min(uptoMs, endMs);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, W, H);
+
+  // ゼロラインと基準日ライン（アニメーション中は再生位置のラインを表示）
+  const yOf = (v) => padT + ((100 - v) / 200) * (H - padT - padB);
+  const xOf = (ms) => padL + ((ms - startMs) / (rangeDays * DAY_MS)) * (W - padL - padR);
+  ctx.strokeStyle = "#8aa0b0";
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(padL, yOf(0)); ctx.lineTo(W - padR, yOf(0)); ctx.stroke();
+  const markerMs = uptoMs === undefined ? baseMs : limitMs;
+  ctx.strokeStyle = uptoMs === undefined ? "#333" : "#b35c1e";
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(xOf(markerMs), padT); ctx.lineTo(xOf(markerMs), H - padB); ctx.stroke();
+  if (uptoMs !== undefined) {
+    ctx.strokeStyle = "#bbbbbb";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(xOf(baseMs), padT); ctx.lineTo(xOf(baseMs), H - padB); ctx.stroke();
+  }
+  ctx.fillStyle = "#4a5a66";
+  ctx.font = "12px sans-serif";
+  ctx.fillText("100%", 6, yOf(100) + 4);
+  ctx.fillText("0%", 16, yOf(0) + 4);
+  ctx.fillText("-100%", 2, yOf(-100) + 4);
+  ctx.fillText(fmtDate(startMs), padL, H - 8);
+  const endLabel = fmtDate(endMs - DAY_MS);
+  ctx.fillText(endLabel, W - padR - 70, H - 8);
+
+  for (const c of CYCLES) {
+    ctx.strokeStyle = c.color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    let first = true;
+    for (let d = 0; d <= rangeDays; d += 0.25) {
+      const t = startMs + d * DAY_MS;
+      if (t > limitMs) break;
+      const v = biorhythmValues(birthMs, t)[c.key];
+      const x = xOf(t);
+      const y = yOf(v);
+      if (first) { ctx.moveTo(x, y); first = false; } else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+}
+
+function setReadouts(vals) {
+  const cls = { phys: "phys", emot: "emot", intel: "intel" };
+  els.readouts.innerHTML = CYCLES.map((c) => {
+    const v = vals[c.key];
+    return '<div class="readout ' + cls[c.key] + '"><div class="name">' + c.name +
+      "（" + c.period + "日周期）</div><div class=\"val\">" + (v >= 0 ? "+" : "") + v.toFixed(1) +
+      "%</div><div>" + levelLabel(v) + "の範囲</div></div>";
+  }).join("");
+}
+
+function stopAnimation(resetLabel) {
+  if (animState.raf) cancelAnimationFrame(animState.raf);
+  animState.playing = false;
+  animState.raf = null;
+  if (resetLabel) animState.elapsedBefore = 0;
+  els.animBtn.textContent = resetLabel ? "▶ 描画アニメーションを再生" : "▶ 続きを再生";
+}
+
+function runAnimationFrame(birthMs, baseMs, rangeDays) {
+  const duration = Math.min(6000, 800 + rangeDays * 30);
+  const elapsed = animState.elapsedBefore + (performance.now() - animState.startStamp);
+  const p = Math.min(1, elapsed / duration);
+  const startMs = baseMs - 15 * DAY_MS;
+  const uptoMs = startMs + p * rangeDays * DAY_MS;
+  drawChart(birthMs, baseMs, rangeDays, uptoMs);
+  const dayFloorMs = startMs + Math.floor(p * rangeDays) * DAY_MS;
+  setReadouts(biorhythmValues(birthMs, dayFloorMs));
+  els.status.textContent = "アニメーション再生中：" + fmtDate(dayFloorMs) + " の値";
+  els.status.className = "";
+  if (p < 1) {
+    animState.raf = requestAnimationFrame(() => runAnimationFrame(birthMs, baseMs, rangeDays));
+  } else {
+    animState.playing = false;
+    animState.raf = null;
+    animState.elapsedBefore = 0;
+    els.animBtn.textContent = "▶ もう一度アニメーションを再生";
+    drawChart(birthMs, baseMs, rangeDays);
+    const vals = biorhythmValues(birthMs, baseMs);
+    setReadouts(vals);
+    els.status.textContent = "アニメーション完了（基準日 " + fmtDate(baseMs) + " の表示に戻りました）。";
+  }
+}
+
+function refresh() {
+  stopAnimation(true);
+  const birthMs = parseDateInput(els.birthdate.value);
+  const baseMs = parseDateInput(els.basedate.value);
+  if (birthMs === null || baseMs === null) {
+    els.status.textContent = "日付を入力してください（生年月日と基準日の両方）。";
+    els.status.className = "error";
+    return;
+  }
+  els.status.textContent = "";
+  els.status.className = "";
+  const rangeDays = Number(els.rangeDays.value);
+  drawChart(birthMs, baseMs, rangeDays);
+
+  const vals = biorhythmValues(birthMs, baseMs);
+  setReadouts(vals);
+
+  const daysSince = Math.round((baseMs - birthMs) / DAY_MS);
+  els.findResult.dataset.birthMs = String(birthMs);
+  els.findResult.dataset.baseMs = String(baseMs);
+  els.findResult.textContent = "基準日は生まれてから" + daysSince + "日目です。「次の好調な日を探す」で、3周期の重なりが好調になる日を1年以内で探せます。";
+}
+
+els.todayBtn.addEventListener("click", () => {
+  els.basedate.value = todayInputValue();
+  refresh();
+});
+els.animBtn.addEventListener("click", () => {
+  const birthMs = parseDateInput(els.birthdate.value);
+  const baseMs = parseDateInput(els.basedate.value);
+  if (birthMs === null || baseMs === null) {
+    els.status.textContent = "日付を入力してください（生年月日と基準日の両方）。";
+    els.status.className = "error";
+    return;
+  }
+  const rangeDays = Number(els.rangeDays.value);
+  if (animState.playing) {
+    // 一時停止：経過時間を保持して次回続きから再生
+    animState.elapsedBefore += performance.now() - animState.startStamp;
+    stopAnimation(false);
+    els.animBtn.textContent = "▶ 続きを再生";
+    els.status.textContent = "一時停止しました。";
+    return;
+  }
+  if (els.animBtn.textContent.includes("もう一度")) {
+    animState.elapsedBefore = 0;
+  }
+  animState.playing = true;
+  animState.startStamp = performance.now();
+  els.animBtn.textContent = "⏸ 一時停止";
+  runAnimationFrame(birthMs, baseMs, rangeDays);
+});
+els.findBtn.addEventListener("click", () => {
+  const birthMs = parseDateInput(els.birthdate.value);
+  const baseMs = parseDateInput(els.basedate.value);
+  if (birthMs === null || baseMs === null) {
+    els.findResult.textContent = "日付を入力してください。";
+    return;
+  }
+  const { allPositive, allHigh } = findNextDays(birthMs, baseMs);
+  const fmtVals = (v) => CYCLES.map((c) => c.name + " " + (v[c.key] >= 0 ? "+" : "") + v[c.key].toFixed(0) + "%").join(" / ");
+  let text = "";
+  if (allPositive) {
+    text += "次に3つともプラスの日: " + fmtDate(baseMs + allPositive.delta * DAY_MS) + "（" + fmtVals(allPositive.values) + "）。";
+  } else {
+    text += "1年以内に3つともプラスの日は見つかりませんでした。";
+  }
+  if (allHigh) {
+    text += " 次に3つとも50%超えの日: " + fmtDate(baseMs + allHigh.delta * DAY_MS) + "（" + fmtVals(allHigh.values) + "）。";
+  } else {
+    text += " 1年以内に3つとも50%超えの日は見つかりませんでした。";
+  }
+  text += " ※数理工学上の一致の探索です。体調や出来事を予測するものではありません。";
+  els.findResult.textContent = text;
+});
+for (const el of [els.birthdate, els.basedate, els.rangeDays]) {
+  el.addEventListener("input", refresh);
+  el.addEventListener("change", refresh);
+}
+
+els.basedate.value = todayInputValue();
+refresh();
+</script>
+</body>
+</html>

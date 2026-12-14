@@ -14,8 +14,8 @@ format:
   <p class="hero-lead">ワークショップや実験で使った Google Colab ノートブックと技術ガイドを、カテゴリー別に陳列したアーカイブです。気になるノートブックは、そのまま Colab で開いて実行できます（各カードには状態ラベルも併記しています）。新着として、graph-tutorial 式のデータ収集スターターと、Quarto Editor PE から Colab を使うためのリファレンスを追加しました。</p>
   <div class="hero-meta">
     <!-- GENERATED:HERO:START -->
-    <span class="meta-pill"><span class="dot"></span>公開中: <strong>23</strong> ノートブック</span>
-    <span class="meta-pill"><strong>9</strong> ガイド</span>
+    <span class="meta-pill"><span class="dot"></span>公開中: <strong>25</strong> ノートブック</span>
+    <span class="meta-pill"><strong>11</strong> ガイド</span>
     <span class="meta-pill"><strong>8</strong> カテゴリ</span>
     <span class="meta-pill">Quarto + GitHub Pages</span>
     <!-- /GENERATED:HERO -->
@@ -31,8 +31,8 @@ format:
     </div>
     <div class="update-metrics">
       <!-- GENERATED:METRICS:START -->
-      <div class="metric"><span>収録</span><strong>23</strong></div>
-      <div class="metric"><span>ガイド</span><strong>9</strong></div>
+      <div class="metric"><span>収録</span><strong>25</strong></div>
+      <div class="metric"><span>ガイド</span><strong>11</strong></div>
       <div class="metric"><span>カテゴリ</span><strong>8</strong></div>
       <!-- /GENERATED:METRICS -->
     </div>
@@ -47,7 +47,7 @@ format:
       <li class="change-row"><span class="change-badge">llm</span><strong>LLM</strong><span class="change-version"><span class="version-chip">3 件</span></span></li>
       <li class="change-row"><span class="change-badge">mcp</span><strong>MCP / 自動化</strong><span class="change-version"><span class="version-chip">7 件</span></span></li>
       <li class="change-row"><span class="change-badge">verification</span><strong>検証</strong><span class="change-version"><span class="version-chip">2 件</span></span></li>
-      <li class="change-row"><span class="change-badge">tools</span><strong>Colabツール</strong><span class="change-version"><span class="version-chip">8 件</span></span></li>
+      <li class="change-row"><span class="change-badge">tools</span><strong>Colabツール</strong><span class="change-version"><span class="version-chip">12 件</span></span></li>
       <li class="change-row"><span class="change-badge">nobel</span><strong>ノーベル賞</strong><span class="change-version"><span class="version-chip">2 件</span></span></li>
       <!-- /GENERATED:CATEGORIES -->
     </ul>
@@ -486,6 +486,38 @@ format:
         <a class="platform-link" href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/tools/sdr_web.html" target="_blank" rel="noopener">github ↗</a>
       </div>
       <div class="card-footer"><span class="prompt">$</span> tools/<wbr>sdr_web.html · 実行可</div>
+    </article>
+    <article class="card">
+      <div class="card-header">
+        <h3 class="card-title">Colabでイントロ当てクイズ <span class="tag">quiz</span></h3>
+      </div>
+      <p class="card-body">70s/80sビルボード・ヒットソングのイントロ当てクイズ。原曲音源ではなく冒頭モチーフ（足踏みリズム・ベースリフ・アルペジオ）を合成音で再現して出題し、Web版UIとColab版ノートブックの両方で遊べます。</p>
+      <div class="card-metrics">
+        <div><span class="label">Format</span><strong>HTML + .ipynb</strong></div>
+        <div><span class="label">Theme</span><strong>70s–80s Hits</strong></div>
+      </div>
+      <div class="platforms">
+        <a class="platform-link" href="https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/tools/intro_quiz_colab.ipynb" target="_blank" rel="noopener">colab ↗</a>
+        <a class="platform-link" href="tools/intro_quiz_web.html" target="_blank" rel="noopener">read ↗</a>
+        <a class="platform-link" href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/tools/intro_quiz_web.html" target="_blank" rel="noopener">github ↗</a>
+      </div>
+      <div class="card-footer"><span class="prompt">$</span> tools/<wbr>intro_quiz_web.html · 実行可</div>
+    </article>
+    <article class="card">
+      <div class="card-header">
+        <h3 class="card-title">Colabでバイオリズム <span class="tag">biorhythm</span></h3>
+      </div>
+      <p class="card-body">生年月日から23日（身体）・28日（感情）・33日（知性）周期のバイオリズムを計算しグラフ化するツール。Web版UIとColab版ノートブックの両方で使え、科学的根拠への注意書きつき。</p>
+      <div class="card-metrics">
+        <div><span class="label">Format</span><strong>HTML + .ipynb</strong></div>
+        <div><span class="label">Cycles</span><strong>23/28/33d</strong></div>
+      </div>
+      <div class="platforms">
+        <a class="platform-link" href="https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/tools/biorhythm_colab.ipynb" target="_blank" rel="noopener">colab ↗</a>
+        <a class="platform-link" href="tools/biorhythm_web.html" target="_blank" rel="noopener">read ↗</a>
+        <a class="platform-link" href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/tools/biorhythm_web.html" target="_blank" rel="noopener">github ↗</a>
+      </div>
+      <div class="card-footer"><span class="prompt">$</span> tools/<wbr>biorhythm_web.html · 実行可</div>
     </article>
     <!-- /GENERATED:CARDS:tools -->
   </div>
