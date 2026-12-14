@@ -426,7 +426,7 @@ format:
       <div class="card-header">
         <h3 class="card-title">ColabでもMusic-abc記法が使えるよ <span class="tag">music</span></h3>
       </div>
-      <p class="card-body">ABC記法（テキストで書く楽譜）を Colab で描画・保存するスターター。音階・童謡・コードネームの例と、フォームで調を選ぶ自作メロディの雛形つき。</p>
+      <p class="card-body">ABC記法（テキストで書く楽譜）を Colab で描画・保存するスターター。音階・童謡・コードネームの例、お気に入りの一曲「Cooley&#x27;s Reel」、フォームで調を選ぶ自作メロディの雛形つき。</p>
       <div class="card-metrics">
         <div><span class="label">Format</span><strong>.ipynb</strong></div>
         <div><span class="label">Render</span><strong>abcjs</strong></div>

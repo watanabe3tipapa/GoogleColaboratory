@@ -299,7 +299,7 @@
       "kind": "notebook",
       "title": "ColabでもMusic-abc記法が使えるよ",
       "tag": "music",
-      "description": "ABC記法（テキストで書く楽譜）を Colab で描画・保存するスターター。音階・童謡・コードネームの例と、フォームで調を選ぶ自作メロディの雛形つき。",
+      "description": "ABC記法（テキストで書く楽譜）を Colab で描画・保存するスターター。音階・童謡・コードネームの例、お気に入りの一曲「Cooley's Reel」、フォームで調を選ぶ自作メロディの雛形つき。",
       "readme_description": "ABC記法をColabで描画・保存（音階/童謡/和音/自作メロディ）",
       "format": ".ipynb",
       "metric_label": "Render",
