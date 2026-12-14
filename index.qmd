@@ -103,7 +103,7 @@ format:
       <div class="card-header">
         <h3 class="card-title">method4colab_ssh <span class="tag warn">非推奨</span></h3>
       </div>
-      <p class="card-body">Colab に SSH 接続する方法。現在は利用規約で禁止されているため、学習用の参考としてのみ扱ってください。</p>
+      <p class="card-body">Colab に SSH 接続する方法。現在は利用規約で禁止されているため、学習用の参考としてのみ扱ってください（ノートブック冒頭にも警告セルを明示）。</p>
       <div class="card-metrics">
         <div><span class="label">Format</span><strong>.ipynb</strong></div>
         <div><span class="label">Status</span><strong>参考</strong></div>
@@ -264,7 +264,7 @@ format:
       <div class="card-header">
         <h3 class="card-title">Qwen4-35B-A3B（量子化）特集 <span class="tag">feature</span></h3>
       </div>
-      <p class="card-body">ISTA-DASLab の GSQ-RCO GGUF 量子化モデルを特集として整理し、無料 Colab では試用を見送った理由を 2026-12-11 時点の見解として記録。</p>
+      <p class="card-body">ISTA-DASLab の GSQ-RCO GGUF 量子化モデルを特集として整理し、無料 Colab では試用を見送った理由を 2026-12-11 時点の見解として記録（記録情報・見直し条件つき）。</p>
       <div class="card-metrics">
         <div><span class="label">Format</span><strong>.ipynb</strong></div>
         <div><span class="label">As of</span><strong>2026-12-11</strong></div>
@@ -280,7 +280,7 @@ format:
       <div class="card-header">
         <h3 class="card-title">Qwen4 LookAtMyQuant 3.5-10.6GB 特集 <span class="tag">feature</span></h3>
       </div>
-      <p class="card-body">shinmegamiboson のフラッシュストリーミング型量子化モデルを特集として整理し、T4 では見送り・L4/A100 級では条件付き可能の見込みを 2026-12-11 時点の見解として記録。</p>
+      <p class="card-body">shinmegamiboson のフラッシュストリーミング型量子化モデルを特集として整理し、T4 では見送り・L4/A100 級では条件付き可能の見込みを 2026-12-11 時点の見解として記録（記録情報・見直し条件つき）。</p>
       <div class="card-metrics">
         <div><span class="label">Format</span><strong>.ipynb</strong></div>
         <div><span class="label">As of</span><strong>2026-12-11</strong></div>
