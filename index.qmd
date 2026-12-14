@@ -58,7 +58,7 @@ format:
       <li class="change-row"><span class="change-badge">new</span><strong>データ収集スターター（graph-tutorial式・Colab版）</strong><span class="change-version"><a class="platform-link" href="data/graph_collection_starter.html" target="_blank" rel="noopener">read ↗</a></span></li>
       <li class="change-row"><span class="change-badge">new</span><strong>Quarto Editor PE × Colab リファレンス</strong><span class="change-version"><a class="platform-link" href="setup/quarto_editor_colab_reference.html" target="_blank" rel="noopener">read ↗</a></span></li>
     </ul>
-    <p class="panel-copy">「データはみんなの材料。味付けの方法を知らないだけ」——公開データの収集からCSV保存までを、Colab のフォーム中心の動線で試せるスターターと、Editor PE から Colab を使う2つの動線をまとめたリファレンスです。</p>
+    <p class="panel-copy">「データはみんなの材料。味付けの方法を知らないだけ」——公開データの収集からCSV保存までを、Colab のフォーム中心の動線で試せるスターターとQuarto Editor PE から Colab を使う2つの動線をまとめたリファレンスです。</p>
   </div>
 </section>
 
