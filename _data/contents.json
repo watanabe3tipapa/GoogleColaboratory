@@ -332,7 +332,7 @@
     {
       "category": "tools",
       "kind": "guide",
-      "title": "（万能）QRCode ジェネレーター",
+      "title": "QRCode ジェネレーター",
       "tag": "qrcode",
       "description": "URL・Wi-Fi・メール・電話・SMS・連絡先（vCard）など用途別の文字列からQRコードを生成するジェネレーター。Web版UIではブラウザ上で中身を確認しながらSVG/PNGを書き出せ、Colab版ノートブック（segno）も併録。",
       "readme_description": "QRコード生成（URL/Wi-Fi/メール/連絡先ほか、Web UI＋Colab版）",
