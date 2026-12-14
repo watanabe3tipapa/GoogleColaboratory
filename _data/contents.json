@@ -34,6 +34,11 @@
       "key": "tools",
       "label": "Colabツール",
       "description": "音楽記法・CADなどColabで試す創作と設計のツール"
+    },
+    {
+      "key": "nobel",
+      "label": "ノーベル賞",
+      "description": "ノーベル賞の研究を学習教材として読み解く"
     }
   ],
   "entries": [
@@ -352,6 +357,21 @@
       "status": "実行可",
       "path": "tools/sdr_web.html",
       "notebook_path": "tools/sdr_colab.ipynb",
+      "rendered": false
+    },
+    {
+      "category": "nobel",
+      "kind": "guide",
+      "title": "硤合不斉自己触媒反応（Soai反応）",
+      "tag": "chemistry",
+      "description": "2026年ノーベル化学賞の対象となった硤合不斉自己触媒反応の学習教材。Web版UIではFrankモデルの増幅シミュレーション・年表・不斉源トリガー探索・クイズで学べ、Colab版ノートブックで数理モデルを計算できます。出典：Chem-Station記事／医知創造ラボ記事。",
+      "readme_description": "硤合不斉自己触媒反応の学習教材（増幅シミュレーション・年表・クイズ）",
+      "format": "HTML + .ipynb",
+      "metric_label": "Prize",
+      "metric_value": "Chemistry 2026",
+      "status": "実行可",
+      "path": "nobel/soai_web.html",
+      "notebook_path": "nobel/soai_colab.ipynb",
       "rendered": false
     }
   ]

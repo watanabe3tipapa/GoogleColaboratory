@@ -9,6 +9,7 @@ project:
     - "tools/colab_cad_web.html"
     - "tools/qrcode_web.html"
     - "tools/sdr_web.html"
+    - "nobel/soai_web.html"
   render:
     - "**/*.qmd"
     - "**/*.ipynb"
@@ -21,6 +22,7 @@ project:
     - "!tools/colab_cad.ipynb"
     - "!tools/qrcode_colab.ipynb"
     - "!tools/sdr_colab.ipynb"
+    - "!nobel/soai_colab.ipynb"
 
 lang: ja
 
@@ -47,6 +49,8 @@ website:
         href: "index.qmd#verification"
       - text: "Colabツール"
         href: "index.qmd#tools"
+      - text: "ノーベル賞"
+        href: "index.qmd#nobel"
 # /GENERATED:NAVBAR
 
 format:

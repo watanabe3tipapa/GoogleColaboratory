@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<!--
+  硤合不斉自己触媒反応 学習教材 Web UI（静的ページ・単体完結）
+  主出典: Chem-Station「硤合不斉自己触媒反応／Soai Asymmetric Autocatalysis」
+          https://www.chem-station.com/odos/2009/07/-soai-asymmetric-autocatalysis.html
+  参考: 医知創造ラボ「Soai反応とは？ 硤合憲三氏の発見と2026年ノーベル化学賞」
+          https://blog.ichisouzo-lab.com/entry/2026/10/08/055500
+  内容: 分子の左右（キラリティー）のたとえ、Frankモデル増幅シミュレーション、年表、
+        不斉源トリガー探索、クイズ。反応スキーム等の画像は原典から転載せず、模式図で表現する。
+  関連: Colab版ノートブック nobel/soai_colab.ipynb（Pythonシミュレーション）
+-->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>硤合不斉自己触媒反応 — ノーベル賞学習教材（Web UI）</title>
+<style>
+  :root { color-scheme: light; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+         margin: 0; background: #f4f6f8; color: #1f2a33; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.6rem; margin: 8px 0 4px; }
+  h2 { font-size: 1.2rem; margin: 4px 0 12px; }
+  .lead { color: #4a5a66; margin: 0 0 16px; line-height: 1.7; }
+  .panel { background: #fff; border: 1px solid #d8e0e6; border-radius: 8px; padding: 18px; margin-bottom: 16px; }
+  .badge { display: inline-block; background: #20639b; color: #fff; border-radius: 999px; padding: 3px 12px; font-size: 0.85rem; margin-bottom: 8px; }
+  .summary3 { background: #eef3f7; border-radius: 8px; padding: 14px 18px; line-height: 1.8; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+  label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 0.9rem; }
+  label .val { font-weight: 400; color: #20639b; }
+  input[type="range"] { width: 100%; }
+  select, input[type="number"] { padding: 9px; font-size: 1rem; border: 1px solid #b8c6d1; border-radius: 6px; }
+  button { padding: 10px 16px; font-size: 0.95rem; border: 1px solid #20639b; background: #20639b; color: #fff; border-radius: 6px; cursor: pointer; }
+  button.sub { background: #fff; color: #20639b; }
+  button.chosen { background: #20639b; color: #fff; }
+  button.sub:not(.chosen) { background: #fff; color: #20639b; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+  canvas { width: 100%; height: auto; background: #fbfcfd; border: 1px solid #e3eaef; border-radius: 8px; }
+  svg.scheme { width: 100%; height: auto; }
+  #status { min-height: 1.5em; margin: 8px 0 0; color: #20639b; }
+  .timeline { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .timeline button { padding: 8px 12px; font-size: 0.9rem; }
+  .detail { background: #eef3f7; border-radius: 8px; padding: 14px 18px; line-height: 1.8; min-height: 4em; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .card { border: 1px solid #d8e0e6; border-radius: 8px; padding: 14px; cursor: pointer; background: #fff; text-align: left; font-size: 0.95rem; }
+  .card:hover { border-color: #20639b; }
+  .card .t { font-weight: 700; display: block; margin-bottom: 4px; }
+  .card .d { color: #4a5a66; display: none; line-height: 1.6; }
+  .card.open .d { display: block; }
+  .quiz-q { margin-bottom: 18px; }
+  .quiz-q .q { font-weight: 700; margin-bottom: 8px; }
+  .quiz-opts { display: grid; gap: 8px; }
+  .quiz-opts button { text-align: left; background: #fff; color: #1f2a33; border: 1px solid #b8c6d1; }
+  .quiz-opts button.correct { background: #e0f2e4; border-color: #2e7d32; }
+  .quiz-opts button.wrong { background: #fdecea; border-color: #b3261e; }
+  .quiz-exp { color: #4a5a66; line-height: 1.7; margin-top: 6px; display: none; }
+  .quiz-exp.show { display: block; }
+  .warnbox { border: 1px solid #e6c200; background: #fff8e1; border-radius: 8px; padding: 12px 16px; font-size: 0.92rem; line-height: 1.7; }
+  a { color: #20639b; }
+  footer { color: #6b7c88; font-size: 0.85rem; line-height: 1.8; margin-top: 8px; }
+  .hint { color: #6b7c88; font-size: 0.9rem; line-height: 1.7; }
+  details { margin-bottom: 10px; }
+  summary { font-weight: 700; cursor: pointer; }
+  details p { line-height: 1.8; color: #33424e; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">2026年ノーベル化学賞「不斉有機合成における非線形効果および自己触媒作用の発見」</span>
+  <h1>硤合不斉自己触媒反応（Soai反応）</h1>
+  <p class="lead">
+    生成物自身が、自分の生成を触媒する。ごくわずかな鏡像体の偏りが、数回の反応でほぼ100%まで育つ——
+    生命の材料がなぜ片方の向きにそろうのかを考える手がかりとなった反応を、シミュレーションとクイズで学ぶ教材です。
+  </p>
+
+  <div class="panel">
+    <h2>30秒サマリー</h2>
+    <div class="summary3">
+      <strong>何をする反応か：</strong>ピリミジン-5-カルバルデヒド類にジイソプロピル亜鉛を付加させる反応で、生成物のピリミジルアルカノール自身が不斉触媒となり、同じ鏡像体を自己増殖させる。<br>
+      <strong>何ができるか：</strong>約0.00005% eeというごくわずかな偏りを、数回の繰り返しで99.5% ee超まで増幅できる。<br>
+      <strong>いつ使うか：</strong>一般的な合成法としてではなく、ホモキラリティーの起源の議論や微小キラリティーの検出に使われる。
+    </div>
+    <div class="warnbox" style="margin-top:14px">
+      <strong>安全上の注意：</strong>この教材は学習専用です。実際の反応で使うジイソプロピル亜鉛（<i>i</i>Pr₂Zn）は自然発火性で、空気・水分と激しく反応します。
+      実験は専門設備と訓練を受けた研究者のもとで行うもので、本教材から実験手順を再現することは想定していません。
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>たとえでわかる：分子の左右（キラリティー）</h2>
+    <div class="grid">
+      <div>
+        <svg class="scheme" viewBox="0 0 320 170" role="img" aria-label="四面体の中心原子と鏡像の模式図">
+          <line x1="160" y1="85" x2="160" y2="30" stroke="#8aa0b0" stroke-width="3"/>
+          <line x1="160" y1="85" x2="105" y2="55" stroke="#8aa0b0" stroke-width="3"/>
+          <line x1="160" y1="85" x2="215" y2="55" stroke="#8aa0b0" stroke-width="3"/>
+          <line x1="160" y1="85" x2="160" y2="140" stroke="#8aa0b0" stroke-width="3"/>
+          <circle cx="160" cy="85" r="10" fill="#33424e"/>
+          <circle cx="160" cy="26" r="13" fill="#20639b"/><text x="160" y="30" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">A</text>
+          <circle cx="101" cy="53" r="13" fill="#b35c1e"/><text x="101" y="57" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">B</text>
+          <circle cx="219" cy="53" r="13" fill="#2e7d32"/><text x="219" y="57" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">C</text>
+          <circle cx="160" cy="144" r="13" fill="#6a4c93"/><text x="160" y="148" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">D</text>
+          <text x="160" y="166" text-anchor="middle" font-size="12" fill="#4a5a66">BとCを入れ替えると鏡像体（重ねられない）</text>
+        </svg>
+      </div>
+      <div>
+        <p style="line-height:1.8;margin-top:0">
+          両手を、手のひらを上にして並べてみてください。指の種類は同じなのに親指は反対側にあり、回しても重ねることはできません。
+          分子でも、同じ部品の組み合わせ方が空間で異なると、右手と左手のような一対（鏡像体）ができます。
+          鏡に映した形と重ならない性質を<strong>キラリティー（掌性）</strong>と呼びます。
+        </p>
+        <p style="line-height:1.8">
+          右手用の手袋が左手に合わないように、分子も相手の形によって組み合わさりやすさが変わります。
+          体の中でタンパク質を作るアミノ酸は基本的にL型という片方の向きにそろっています（グリシンには左右の違いがなく、D型が全く存在しないという意味でもありません）。
+          「なぜ片方にそろうのか」が、ホモキラリティーの起源という大きな問いです。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>インタラクティブ実験：Frankモデルで増幅を確かめる</h2>
+    <p style="line-height:1.8;margin-top:0">
+      1953年にFrankが提唱したモデルは2要素だけです。<strong>自己触媒</strong>（R体はR体を、S体はS体を生む）と<strong>相互阻害</strong>（RとSが出会うと互いを消す）。
+      青い部品51個・橙色49個の工場で、青が青づくりを助けるようなものです（51:49はeeに換算すると2%）。
+      下の計算はこのモデルそのものです。初期の偏りを変えて、どこまで育つか確かめてください。
+    </p>
+    <div class="btnrow" id="presetRow">
+      <button type="button" class="sub preset" data-ee="0.00005">0.00005% ee（2003年の報告例）</button>
+      <button type="button" class="sub preset" data-ee="0.01">0.01% ee</button>
+      <button type="button" class="sub preset chosen" data-ee="2">2% ee（51:49のたとえ）</button>
+      <button type="button" class="sub preset" data-ee="10">10% ee</button>
+    </div>
+    <div class="grid">
+      <div>
+        <label for="k1a">自己触媒の速さ k1×A <span class="val" id="k1aVal"></span></label>
+        <input type="range" id="k1a" min="0.1" max="1.5" step="0.1" value="0.6">
+        <label for="k2" style="margin-top:12px">相互阻害の強さ k2 <span class="val" id="k2Val"></span></label>
+        <input type="range" id="k2" min="0" max="10" step="0.5" value="3">
+        <p class="hint">
+          数式：dR/dt = k1·A·R − k2·R·S、dS/dt = k1·A·S − k2·R·S（Aは原料で一定と仮定）。
+          初期の偏りが0でも、数値計算では丸め誤差が種になってしまうため、ここでは最小の偏りを0として扱います。
+          このモデルは「増幅が起きる理由」の説明であり、実測のee値を再現するものではありません。
+        </p>
+        <p id="status" role="status" aria-live="polite"></p>
+      </div>
+      <div>
+        <canvas id="eeCanvas" width="640" height="360"></canvas>
+        <p class="hint" id="eeReadout"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>年表：発見からノーベル賞まで</h2>
+    <div class="timeline" id="timeline"></div>
+    <div class="detail" id="timelineDetail"></div>
+  </div>
+
+  <div class="panel">
+    <h2>触ってみる：不斉源（トリガー）探索</h2>
+    <p class="hint" style="margin-top:0">ごくわずかな偏りでも、増幅の「きっかけ（トリガー）」になるものが報告されています。カードを選んで、どんなきっかけが何を生んだか確かめてください。</p>
+    <div class="cards" id="triggerCards"></div>
+  </div>
+
+  <div class="panel">
+    <h2>確認クイズ（4問）</h2>
+    <div id="quiz"></div>
+    <p id="quizScore" style="font-weight:700"></p>
+  </div>
+
+  <div class="panel">
+    <h2>よくある質問と「どこまで言えるか」</h2>
+    <details>
+      <summary>分子に本当の右手や左手があるのですか？</summary>
+      <p>ありません。右手と左手は、鏡に映した形が重ならない関係を説明するためのたとえです。分子は原子の立体的な並び方が鏡像関係にある、という意味です。</p>
+    </details>
+    <details>
+      <summary>Soai反応だけで生命の誕生を説明できますか？</summary>
+      <p>できません。「最初の小さな差はどこから来たか」と「その差がどう大きくなったか」を分ける必要があります。Soai反応が示したのは後者（小さな偏りを育てる仕組み）であり、原始地球でこの反応から生命が生まれたことの証明ではありません。実験で使う試薬や条件が、そのまま原始地球に存在したわけでもありません。</p>
+    </details>
+    <details>
+      <summary>分子は原料なしでも増え続けますか？</summary>
+      <p>いいえ。反応を進める原料と条件が必要です。自己触媒は「できたものが次の反応を助ける」仕組みで、何もないところから物質を生むものではありません。</p>
+    </details>
+    <details>
+      <summary>この反応は普通の合成法として使えますか？</summary>
+      <p>高い増幅を示すのは含窒素芳香族アルデヒドとジイソプロピル亜鉛の組み合わせなどにほぼ限られ、任意の分子作りに広く使える方法ではありません。意義は、微小なキラリティーの検出・増幅と、ホモキラリティー起源の研究モデルとしての側面にあります。</p>
+    </details>
+  </div>
+
+  <footer>
+    出典：<a href="https://www.chem-station.com/odos/2009/07/-soai-asymmetric-autocatalysis.html" target="_blank" rel="noopener">Chem-Station「硤合不斉自己触媒反応／Soai Asymmetric Autocatalysis」</a>／
+    <a href="https://blog.ichisouzo-lab.com/entry/2026/10/08/055500" target="_blank" rel="noopener">医知創造ラボ「Soai反応とは？」</a>／
+    <a href="https://www.kva.se/en/news/the-nobel-prize-in-chemistry-2026/" target="_blank" rel="noopener">The Nobel Prize in Chemistry 2026（スウェーデン王立科学アカデミー）</a><br>
+    本教材は上記記事の学習用再構成です。反応スキーム等の画像は転載せず模式図で表現しています。詳細な機構の議論（会合体モデル・ヘミアセタラート機構など）は出典記事を参照してください。<br>
+    数理モデル（Frankモデル）の計算は説明用であり、実測のee値を再現するものではありません。
+  </footer>
+</div>
+
+<script>
+"use strict";
+// ==== MODEL-CORE-START（DOMに依存しない純粋関数。ノードでも検証可能）====
+function frankSimulate(ee0Percent, k1A, k2, tMax, dt) {
+  // 元の式: dR/dt = k1A*R - k2*R*S, dS/dt = k1A*S - k2*R*S（Aは一定）
+  // ee e=(R-S)/(R+S) と総量 s=R+S に変形すると:
+  //   de/dt = (k2*s/2) * e * (1-e^2),  ds/dt = s * (k1A - (k2*s/2)*(1-e^2))
+  // この形は総量が発散しにくく、数値的に安定である（sには上限ガードあり）。
+  const S_MAX = 80;
+  let e = ee0Percent / 100;
+  let s = 1;
+  const ts = [0];
+  const ees = [ee0Percent];
+  const steps = Math.floor(tMax / dt);
+  function deriv(ev, sv) {
+    const inhib = 0.5 * k2 * sv * (1 - ev * ev);
+    let ds = sv * (k1A - inhib);
+    if (sv >= S_MAX) ds = Math.min(ds, 0);
+    return [inhib * ev, ds];
+  }
+  for (let i = 0; i < steps; i++) {
+    const [de1, ds1] = deriv(e, s);
+    const [de2, ds2] = deriv(e + de1 * dt / 2, s + ds1 * dt / 2);
+    const [de3, ds3] = deriv(e + de2 * dt / 2, s + ds2 * dt / 2);
+    const [de4, ds4] = deriv(e + de3 * dt, s + ds3 * dt);
+    e += dt / 6 * (de1 + 2 * de2 + 2 * de3 + de4);
+    s += dt / 6 * (ds1 + 2 * ds2 + 2 * ds3 + ds4);
+    e = Math.max(-1, Math.min(1, e));
+    s = Math.max(1e-9, Math.min(S_MAX, s));
+    ts.push((i + 1) * dt);
+    ees.push(e * 100);
+  }
+  return { t: ts, ee: ees };
+}
+// ==== MODEL-CORE-END ====
+
+const $ = (id) => document.getElementById(id);
+const els = {
+  k1a: $("k1a"), k1aVal: $("k1aVal"), k2: $("k2"), k2Val: $("k2Val"),
+  canvas: $("eeCanvas"), status: $("status"), readout: $("eeReadout"),
+};
+let selectedEe0 = 2;
+
+function drawCurves() {
+  const k1A = Number(els.k1a.value);
+  const k2 = Number(els.k2.value);
+  els.k1aVal.textContent = k1A.toFixed(1);
+  els.k2Val.textContent = k2.toFixed(1);
+  const canvas = els.canvas;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  const padL = 52, padR = 14, padT = 18, padB = 34;
+  const tMax = 30;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, W, H);
+
+  // 軸
+  ctx.strokeStyle = "#8aa0b0";
+  ctx.fillStyle = "#4a5a66";
+  ctx.font = "12px sans-serif";
+  ctx.beginPath();
+  ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - padR, H - padB);
+  ctx.stroke();
+  for (const v of [0, 50, 100]) {
+    const y = H - padB - (v / 100) * (H - padT - padB);
+    ctx.fillText(String(v), 22, y + 4);
+    ctx.strokeStyle = "#e3eaef";
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+  }
+  ctx.fillText("時間（任意単位）→", W - padR - 110, H - 10);
+  ctx.fillText("ee (%)", 6, 14);
+
+  const presets = [
+    { ee: 0.00005, color: "#b3261e", label: "0.00005%" },
+    { ee: 0.01, color: "#b35c1e", label: "0.01%" },
+    { ee: 2, color: "#20639b", label: "2%" },
+    { ee: 10, color: "#2e7d32", label: "10%" },
+  ];
+  let mainFinal = null;
+  for (const pr of presets) {
+    const { t, ee } = frankSimulate(pr.ee, k1A, k2, tMax, 0.05);
+    const isMain = pr.ee === selectedEe0;
+    ctx.strokeStyle = pr.color;
+    ctx.lineWidth = isMain ? 3 : 1.2;
+    ctx.globalAlpha = isMain ? 1 : 0.45;
+    ctx.beginPath();
+    for (let i = 0; i < t.length; i++) {
+      const x = padL + (t[i] / tMax) * (W - padL - padR);
+      const y = H - padB - (ee[i] / 100) * (H - padT - padB);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    if (isMain) mainFinal = ee[ee.length - 1];
+    ctx.fillStyle = pr.color;
+    ctx.fillText(pr.label, W - padR - 96, padT + 14 + presets.indexOf(pr) * 16);
+  }
+  // 99.5%ライン
+  const y995 = H - padB - 0.995 * (H - padT - padB);
+  ctx.strokeStyle = "#999";
+  ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(padL, y995); ctx.lineTo(W - padR, y995); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = "#666";
+  ctx.fillText("99.5%", padL + 4, y995 - 5);
+
+  els.readout.textContent = "初期ee " + selectedEe0 + "% の曲線（太線）の最終値: 約" +
+    (mainFinal === null ? "—" : mainFinal.toFixed(1) + "% ee") +
+    "。初期値が小さいほど立ち上がりは遅くなりますが、行き着く先は同じ100% eeです。";
+  els.status.textContent = "";
+}
+
+document.querySelectorAll(".preset").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".preset").forEach((b) => b.classList.remove("chosen"));
+    btn.classList.add("chosen");
+    selectedEe0 = Number(btn.dataset.ee);
+    drawCurves();
+  });
+});
+els.k1a.addEventListener("input", drawCurves);
+els.k2.addEventListener("input", drawCurves);
+
+// 年表
+const TIMELINE = [
+  { year: "1953", title: "Frankの理論モデル", text: "F. C. Frank が「自己触媒＋鏡像体同士の相互阻害」による自発的不斉合成の理論モデルを提唱。後の実験的な増幅現象を説明する枠組みとなった。" },
+  { year: "1986", title: "Kaganの非線形効果", text: "H. B. Kagan らが、触媒のeeと生成物のeeが比例しない「非線形効果」を報告。同じ年に野依らがDAIB触媒によるジアルキル亜鉛付加を示した。" },
+  { year: "1990", title: "最初の不斉自己触媒反応", text: "硤合憲三らが、光学活性な3-ピリジルアルカノールを触媒として同じ配置のアルコールが生成する「不斉自己触媒反応」を初めて報告（eeは低下したものの、生成物が自分を触媒する初めての例）。" },
+  { year: "1995", title: "ee増幅の実証", text: "5-ピリミジルアルカノールで、2% eeの触媒から連続反応により88% eeまで増幅されることを実証（Nature誌）。Frankモデルの実験的裏付けとなった。" },
+  { year: "1999", title: "ほぼ完全な不斉自己触媒", text: "2-アルキニル-5-ピリミジルアルカノールで、>99.5% ee・収率>99%を保ったまま繰り返し自己増殖することに成功。" },
+  { year: "2003", title: "0.00005% eeから増幅", text: "約0.00005% eeの触媒から出発しても、3回の反応で>99.5% eeに達することを報告。生成物量は約63万倍に増加した。" },
+  { year: "2025", title: "機構研究の深化", text: "Trappらが速度解析とシミュレーションでヘミアセタラート機構を検討するなど、活性種をめぐる議論（四量体モデルとの並立）が続いている。" },
+  { year: "2026", title: "ノーベル化学賞", text: "「不斉有機合成における非線形効果および自己触媒作用の発見」として、Kaganの非線形効果の研究と、自己触媒による偏りの増幅を示した硤合の研究が対象となった。" },
+];
+const tlEl = $("timeline");
+const tlDetail = $("timelineDetail");
+TIMELINE.forEach((item, idx) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = idx === TIMELINE.length - 1 ? "" : "sub";
+  b.textContent = item.year;
+  b.addEventListener("click", () => {
+    tlDetail.innerHTML = "<strong>" + item.year + "年：" + item.title + "</strong><br>" + item.text;
+    tlEl.querySelectorAll("button").forEach((x) => x.classList.remove("chosen"));
+    b.classList.add("chosen");
+  });
+  tlEl.appendChild(b);
+});
+tlDetail.innerHTML = "<strong>" + TIMELINE[TIMELINE.length - 1].year + "年：" + TIMELINE[TIMELINE.length - 1].title + "</strong><br>" + TIMELINE[TIMELINE.length - 1].text;
+
+// トリガー探索
+const TRIGGERS = [
+  { title: "d-石英／l-石英", detail: "キラルな無機結晶のもとで反応させると、d-石英からは(S)体97% ee、l-石英からは(R)体97% eeが得られた（1999年）。結晶の「向き」が生成物の向きを決めた。" },
+  { title: "円偏光", detail: "右回り・左回りの円偏光でラセミ体を光分解すると、どちらか一方の鏡像体が残り、それが増幅の種になる（>99.5% ee）。光のねじれ方向が種になる例。" },
+  { title: "同位体置換（¹³C／¹⁵Nなど）", detail: "炭素や窒素の同位体を置き換えるだけでもキラリティーが生まれ、それが増幅の種になることが示された（Science 2009ほか）。重さのわずかな違いが種になる。" },
+  { title: "キラル結晶（NaClO₃など）", detail: "塩素酸ナトリウムのようなキラル結晶を種にすると、結晶の向きに対応する生成物が得られた（2000年）。結晶の形の偏りが分子の偏りへつながる。" },
+  { title: "クリプトキラルな炭化水素", detail: "旋光度では検出できないほど小さなキラリティーを持つ飽和炭化水素でも、その絶対配置に対応する生成物が91〜97% eeで得られた（2006年）。「測れない小ささ」を増幅で読み出した例。" },
+  { title: "キラル源なし（自発的）", detail: "キラル物質を一切加えなくても、検出可能なeeが生じることがある。その配置は(S)体19回・(R)体18回とほぼ1:1で、統計的な揺らぎが増幅されたものと考えられている（2003年）。" },
+];
+const tcEl = $("triggerCards");
+for (const t of TRIGGERS) {
+  const card = document.createElement("button");
+  card.type = "button";
+  card.className = "card";
+  card.innerHTML = '<span class="t"></span><span class="d"></span>';
+  card.querySelector(".t").textContent = t.title;
+  card.querySelector(".d").textContent = t.detail;
+  card.addEventListener("click", () => card.classList.toggle("open"));
+  tcEl.appendChild(card);
+}
+
+// クイズ
+const QUIZ = [
+  {
+    q: "ee（鏡像体過剰率）2% は、2種類の鏡像体の比率としてどれに当たりますか？",
+    opts: ["51 : 49", "60 : 40", "98 : 2", "2 : 98"],
+    answer: 0,
+    exp: "ee = (多数側 − 少数側) / 合計 × 100%。51:49なら (51−49)/100 = 2% ee です。工場のたとえで使った51対49がこれに当たります。",
+  },
+  {
+    q: "硤合反応で「自己触媒」と言われる理由はどれですか？",
+    opts: ["原料自身が触媒になるから", "生成物（ピリミジルアルカノール）が自分の生成を触媒するから", "亜鉛が触媒として使い回されるから", "光が反応を助けるから"],
+    answer: 1,
+    exp: "生成したアルカノールが亜鉛アルコキシドとなり、次の反応を助けて同じ配置の生成物をさらに生むため「自己」触媒と呼ばれます。",
+  },
+  {
+    q: "Frankモデルで偏りが育つために必要な要素の組み合わせはどれですか？",
+    opts: ["自己触媒だけ", "相互阻害だけ", "自己触媒と相互阻害の両方", "加熱と冷却の繰り返し"],
+    answer: 2,
+    exp: "自分を増やす自己触媒に加え、逆の鏡像体同士が互いを消す相互阻害があることで、少数側が削れて偏りが雪だるま式に育ちます。",
+  },
+  {
+    q: "Soai反応について正しく言えることはどれですか？",
+    opts: ["原始地球で生命が生まれた経路を証明した", "原料なしでも生成物が増え続ける", "小さな偏りを育てる仕組みを示したが、生命誕生の全解明ではない", "どんな分子にも使える万能な合成法である"],
+    answer: 2,
+    exp: "示されたのは「小さな偏りを育てる仕組み」です。最初の差の由来や原始地球での実際の経路は残る問いであり、原料と条件も必要です。基質も限られています。",
+  },
+];
+const quizEl = $("quiz");
+let quizAnswered = 0;
+let quizCorrect = 0;
+QUIZ.forEach((item, qi) => {
+  const wrap = document.createElement("div");
+  wrap.className = "quiz-q";
+  const qEl = document.createElement("div");
+  qEl.className = "q";
+  qEl.textContent = "Q" + (qi + 1) + ". " + item.q;
+  wrap.appendChild(qEl);
+  const opts = document.createElement("div");
+  opts.className = "quiz-opts";
+  const expEl = document.createElement("div");
+  expEl.className = "quiz-exp";
+  expEl.textContent = item.exp;
+  item.opts.forEach((opt, oi) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = opt;
+    b.addEventListener("click", () => {
+      if (wrap.dataset.done) return;
+      wrap.dataset.done = "1";
+      quizAnswered++;
+      const buttons = opts.querySelectorAll("button");
+      buttons.forEach((x) => { x.disabled = true; });
+      buttons[item.answer].classList.add("correct");
+      if (oi === item.answer) {
+        quizCorrect++;
+      } else {
+        b.classList.add("wrong");
+      }
+      expEl.classList.add("show");
+      $("quizScore").textContent = quizAnswered === QUIZ.length
+        ? "結果：" + QUIZ.length + "問中" + quizCorrect + "問正解 " + (quizCorrect === QUIZ.length ? "（全問正解！）" : "")
+        : quizCorrect + " / " + quizAnswered + " 正解中…";
+    });
+    opts.appendChild(b);
+  });
+  wrap.appendChild(opts);
+  wrap.appendChild(expEl);
+  quizEl.appendChild(wrap);
+});
+
+drawCurves();
+</script>
+</body>
+</html>

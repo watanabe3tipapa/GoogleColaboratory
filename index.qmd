@@ -14,9 +14,9 @@ format:
   <p class="hero-lead">ワークショップや実験で使った Google Colab ノートブックと技術ガイドを、カテゴリー別に陳列したアーカイブです。気になるノートブックは、そのまま Colab で開いて実行できます（各カードには状態ラベルも併記しています）。新着として、graph-tutorial 式のデータ収集スターターと、Quarto Editor PE から Colab を使うためのリファレンスを追加しました。</p>
   <div class="hero-meta">
     <!-- GENERATED:HERO:START -->
-    <span class="meta-pill"><span class="dot"></span>公開中: <strong>22</strong> ノートブック</span>
-    <span class="meta-pill"><strong>8</strong> ガイド</span>
-    <span class="meta-pill"><strong>7</strong> カテゴリ</span>
+    <span class="meta-pill"><span class="dot"></span>公開中: <strong>23</strong> ノートブック</span>
+    <span class="meta-pill"><strong>9</strong> ガイド</span>
+    <span class="meta-pill"><strong>8</strong> カテゴリ</span>
     <span class="meta-pill">Quarto + GitHub Pages</span>
     <!-- /GENERATED:HERO -->
   </div>
@@ -31,9 +31,9 @@ format:
     </div>
     <div class="update-metrics">
       <!-- GENERATED:METRICS:START -->
-      <div class="metric"><span>収録</span><strong>22</strong></div>
-      <div class="metric"><span>ガイド</span><strong>8</strong></div>
-      <div class="metric"><span>カテゴリ</span><strong>7</strong></div>
+      <div class="metric"><span>収録</span><strong>23</strong></div>
+      <div class="metric"><span>ガイド</span><strong>9</strong></div>
+      <div class="metric"><span>カテゴリ</span><strong>8</strong></div>
       <!-- /GENERATED:METRICS -->
     </div>
   </div>
@@ -48,6 +48,7 @@ format:
       <li class="change-row"><span class="change-badge">mcp</span><strong>MCP / 自動化</strong><span class="change-version"><span class="version-chip">7 件</span></span></li>
       <li class="change-row"><span class="change-badge">verification</span><strong>検証</strong><span class="change-version"><span class="version-chip">2 件</span></span></li>
       <li class="change-row"><span class="change-badge">tools</span><strong>Colabツール</strong><span class="change-version"><span class="version-chip">8 件</span></span></li>
+      <li class="change-row"><span class="change-badge">nobel</span><strong>ノーベル賞</strong><span class="change-version"><span class="version-chip">2 件</span></span></li>
       <!-- /GENERATED:CATEGORIES -->
     </ul>
   </div>
@@ -487,6 +488,33 @@ format:
       <div class="card-footer"><span class="prompt">$</span> tools/<wbr>sdr_web.html · 実行可</div>
     </article>
     <!-- /GENERATED:CARDS:tools -->
+  </div>
+</section>
+
+<section class="section" id="nobel">
+  <div class="section-header">
+    <h2 class="section-title"><span class="section-number">08</span>ノーベル賞</h2>
+    <p class="section-desc">ノーベル賞の研究を学習教材として読み解く</p>
+  </div>
+  <div class="grid">
+    <!-- GENERATED:CARDS:nobel:START -->
+    <article class="card">
+      <div class="card-header">
+        <h3 class="card-title">硤合不斉自己触媒反応（Soai反応） <span class="tag">chemistry</span></h3>
+      </div>
+      <p class="card-body">2026年ノーベル化学賞の対象となった硤合不斉自己触媒反応の学習教材。Web版UIではFrankモデルの増幅シミュレーション・年表・不斉源トリガー探索・クイズで学べ、Colab版ノートブックで数理モデルを計算できます。出典：Chem-Station記事／医知創造ラボ記事。</p>
+      <div class="card-metrics">
+        <div><span class="label">Format</span><strong>HTML + .ipynb</strong></div>
+        <div><span class="label">Prize</span><strong>Chemistry 2026</strong></div>
+      </div>
+      <div class="platforms">
+        <a class="platform-link" href="https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/nobel/soai_colab.ipynb" target="_blank" rel="noopener">colab ↗</a>
+        <a class="platform-link" href="nobel/soai_web.html" target="_blank" rel="noopener">read ↗</a>
+        <a class="platform-link" href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/nobel/soai_web.html" target="_blank" rel="noopener">github ↗</a>
+      </div>
+      <div class="card-footer"><span class="prompt">$</span> nobel/<wbr>soai_web.html · 実行可</div>
+    </article>
+    <!-- /GENERATED:CARDS:nobel -->
   </div>
 </section>
 
