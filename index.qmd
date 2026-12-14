@@ -14,7 +14,7 @@ format:
   <p class="hero-lead">ワークショップや実験で使った Google Colab ノートブックと技術ガイドを、カテゴリー別に陳列したアーカイブです。気になるノートブックは、そのまま Colab で開いて実行できます（各カードには状態ラベルも併記しています）。</p>
   <div class="hero-meta">
     <!-- GENERATED:HERO:START -->
-    <span class="meta-pill"><span class="dot"></span>公開中: <strong>16</strong> ノートブック</span>
+    <span class="meta-pill"><span class="dot"></span>公開中: <strong>17</strong> ノートブック</span>
     <span class="meta-pill"><strong>3</strong> ガイド</span>
     <span class="meta-pill"><strong>6</strong> カテゴリ</span>
     <span class="meta-pill">Quarto + GitHub Pages</span>
@@ -31,7 +31,7 @@ format:
     </div>
     <div class="update-metrics">
       <!-- GENERATED:METRICS:START -->
-      <div class="metric"><span>収録</span><strong>16</strong></div>
+      <div class="metric"><span>収録</span><strong>17</strong></div>
       <div class="metric"><span>ガイド</span><strong>3</strong></div>
       <div class="metric"><span>カテゴリ</span><strong>6</strong></div>
       <!-- /GENERATED:METRICS -->
@@ -41,7 +41,7 @@ format:
     <h3>カテゴリー一覧</h3>
     <ul class="change-list">
       <!-- GENERATED:CATEGORIES:START -->
-      <li class="change-row"><span class="change-badge">setup</span><strong>Colab の準備</strong><span class="change-version"><span class="version-chip">2 件</span></span></li>
+      <li class="change-row"><span class="change-badge">setup</span><strong>Colab の準備</strong><span class="change-version"><span class="version-chip">3 件</span></span></li>
       <li class="change-row"><span class="change-badge">network</span><strong>ネットワーク</strong><span class="change-version"><span class="version-chip">3 件</span></span></li>
       <li class="change-row"><span class="change-badge">data</span><strong>データ処理</strong><span class="change-version"><span class="version-chip">2 件</span></span></li>
       <li class="change-row"><span class="change-badge">llm</span><strong>LLM</strong><span class="change-version"><span class="version-chip">3 件</span></span></li>
@@ -74,6 +74,22 @@ format:
         <a class="platform-link" href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/setup/BaseGitHub2GoogleColaboratory.ipynb" target="_blank" rel="noopener">github ↗</a>
       </div>
       <div class="card-footer"><span class="prompt">$</span> setup/<wbr>BaseGitHub2GoogleColaboratory.ipynb · 実行可</div>
+    </article>
+    <article class="card">
+      <div class="card-header">
+        <h3 class="card-title">Quarto Editor PE × Colab リファレンス <span class="tag">reference</span></h3>
+      </div>
+      <p class="card-body">Quarto Editor PE から Google Colab を使うためのテンプレートと操作動線のリファレンス（Editor 内実行と QMD→IPYNB 変換の2動線、前提条件、データの受け渡し、自動変換、トラブルシューティング）。正本は quarto_editor_colab_reference.qmd。</p>
+      <div class="card-metrics">
+        <div><span class="label">Format</span><strong>.ipynb</strong></div>
+        <div><span class="label">Workflow</span><strong>Editor → Colab</strong></div>
+      </div>
+      <div class="platforms">
+        <a class="platform-link" href="https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/setup/quarto_editor_colab_guide.ipynb" target="_blank" rel="noopener">colab ↗</a>
+        <a class="platform-link" href="setup/quarto_editor_colab_guide.html" target="_blank" rel="noopener">read ↗</a>
+        <a class="platform-link" href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/setup/quarto_editor_colab_guide.ipynb" target="_blank" rel="noopener">github ↗</a>
+      </div>
+      <div class="card-footer"><span class="prompt">$</span> setup/<wbr>quarto_editor_colab_guide.ipynb · 実行可</div>
     </article>
     <article class="card">
       <div class="card-header">

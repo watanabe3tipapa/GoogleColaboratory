@@ -11,6 +11,7 @@ Google Colab で使用したノートブックと技術ガイドを、用途ご�
 | カテゴリー | コンテンツ | 内容 | 状態 | リンク |
 |---|---|---|---|---|
 | setup | [BaseGitHub2GoogleColaboratory.ipynb](setup/BaseGitHub2GoogleColaboratory.ipynb) | GitHub 上のノートブックを Colab から直接開くための下準備 | 実行可 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/setup/BaseGitHub2GoogleColaboratory.ipynb) |
+| setup | [quarto_editor_colab_guide.ipynb](setup/quarto_editor_colab_guide.ipynb) | Quarto Editor PE × Google Colab のテンプレート・操作動線リファレンス（2動線の前提・手順・データ受け渡し・自動変換・困ったとき） | 実行可 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/setup/quarto_editor_colab_guide.ipynb) |
 | setup | [method4colab_ssh.ipynb](setup/method4colab_ssh.ipynb) | Colab に SSH 接続する方法（現在は利用規約で禁止／学習用） | 記録のみ | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/setup/method4colab_ssh.ipynb) |
 | network | [telnets_2023_09_07.ipynb](network/telnets_2023_09_07.ipynb) | インターネット公告（シンプル版） | 要確認 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/network/telnets_2023_09_07.ipynb) |
 | network | [telnets_2023−09_07_chat_by_Go.ipynb](network/telnets_2023%E2%88%9209_07_chat_by_Go.ipynb) | インターネット公告（チャット版） | 要確認 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/network/telnets_2023%E2%88%9209_07_chat_by_Go.ipynb) |

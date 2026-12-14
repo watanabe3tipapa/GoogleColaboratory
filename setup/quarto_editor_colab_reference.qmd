@@ -1,0 +1,603 @@
+---
+title: "Quarto Editor PE × Google Colab リファレンス"
+description: "Quarto Editor PE から Google Colab を使うためのテンプレート集と操作動線。Editor 内実行（Colab CLI 連携）と QMD→IPYNB 変換の2つの動線、前提条件、手順、データの受け渡し、トラブルシューティングをまとめた正本。"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    anchor-sections: true
+execute:
+  echo: true
+  warning: false
+---
+
+# Quarto Editor PE × Google Colab リファレンス
+
+::: {.callout-note}
+## この文書について
+
+- **正本**はこの `.qmd` ファイルです。Quarto Editor PE（<https://quarto-editor-pe.vercel.app/editor>）に読み込むか、テンプレートとして取り込んで編集できます。
+- Colab でそのまま実行できる版は `setup/quarto_editor_colab_guide.ipynb` です。これはこの `.qmd` を `quarto convert` で変換して生成したものです。再生成手順は [付録](#appendix-regenerate) を参照してください。
+- Editor 側の既存ガイド（変換の仕組み／テンプレート集）は <https://quarto-editor-pe.vercel.app/guides/qmd-to-colab.html> と <https://quarto-editor-pe.vercel.app/guides/colab-templates.html> です。本書は、その2文書と Editor の実際の画面操作をつなぐ「動線リファレンス」として書かれています。
+:::
+
+## 1. 全体像：2つの動線と実行環境の使い分け
+
+Editor から Colab を使う方法は2系統あります。混同しやすいので、最初に全体像を押さえます。
+
+| 動線 | やり方 | 結果の受け取り方 | 向いている用途 |
+|---|---|---|---|
+| **A. Editor 内実行** | Editor のヘッダー「Colab」ボタンから、ローカル API サーバー経由で Colab VM 上の Quarto CLI を実行 | レンダリング済み HTML が Editor のプレビューに表示される | 書いている文書をそのまま、重い処理や OS 依存ライブラリ込みで検証したい |
+| **B. 変換して開く** | `.qmd` を `.ipynb` に変換し、GitHub 経由で Colab のノートブックとして開く | Colab 上でセル単位に実行・編集する | ノートブックとして共有・再実行したい、Colab の GUI で対話的に作業したい |
+
+どちらも「正本は `.qmd`」という点は同じです。動線 B では変換のたびに `.ipynb` が上書きされるため、Colab 上で直接書き換えた内容は正本に戻りません（[2.1](#workflow-b) 参照）。
+
+### 1.1 動線 A の仕組み（CLI ラッパー方式）
+
+ブラウザが直接 Google と通信するのではなく、ローカルの Quarto API サーバーが `google-colab-cli`（`colab` コマンド）を子プロセスとして起動します。
+
+```text
+ブラウザ（Quarto Editor PE）
+  └─ HTTP → ローカル Quarto API（http://localhost:3001/api/colab/*）
+              └─ spawn → google-colab-cli（colab コマンド）
+                           └─ Google Colab VM
+                                ├─ 初回のみ Quarto CLI を自動インストール
+                                ├─ /content/input.qmd へアップロード
+                                ├─ quarto render --to html --embed-resources
+                                └─ /content/input.html をダウンロード
+```
+
+主な性質は次のとおりです。
+
+- セッション名は **`quarto-pe` 固定**です。初回実行時に作成され、次回以降は再利用されます。
+- 文書は `/content/input.qmd`、出力は `/content/input.html` として扱われます。ローカル側の一時ディレクトリは処理後に削除されます。
+- 計算リソースは CPU / GPU T4 / GPU L4 / GPU A100 から選べます（GPU の可否は Google アカウントのプランに依存します）。
+- **文書全体が Google へ送信されます。** 機密情報を含む文書には使わないでください。Colab VM 上のファイルはセッションが残っている間は残ります。
+
+### 1.2 動線 B の仕組み（変換＋URL） {#mechanism-b}
+
+```text
+Quarto Editor PE で .qmd を書く
+  → quarto convert で .ipynb に変換（コードは実行されない）
+  → GitHub リポジトリへ push
+  → https://colab.research.google.com/github/<ユーザー>/<リポジトリ>/blob/<ブランチ>/<パス>.ipynb を開く
+  → Colab 上で上から順にセルを実行
+```
+
+`.qmd` と `.ipynb` の要素の対応は次のとおりです（詳細は [6章](#conversion)）。
+
+| .qmd の要素 | .ipynb での扱い | Colab での見え方 |
+|---|---|---|
+| YAML フロントマター | 最初の Markdown セルの先頭（バージョンにより raw セル） | ソースとして表示される（実行対象ではない） |
+| Markdown 本文 | markdown セル | 整形されて表示される |
+| ```` ```{python} ```` などのチャンク | code セル | 実行ボタン付きで表示される |
+| チャンクオプション（`#\|` 行） | code セルのソース内にコメントとして残る | コメントとして表示され、一部のみ反映される |
+| 実行結果（outputs） | 変換時は空 | Colab で再実行して生成する |
+
+### 1.3 実行環境の使い分け
+
+| 環境 | 向いている用途 | 注意点 |
+|---|---|---|
+| Pyodide（ブラウザ内 Python） | 軽い Python の動作確認、図の試作 | OS 依存ライブラリや重い処理は不可 |
+| Quarto CLI（ローカル） | 高品質なレンダリング、最終稿の出力 | ローカル環境の構築が必要 |
+| Google Colab（動線 A / B） | OS 依存ライブラリ、重い計算、GPU が必要な処理 | 文書・データが Google の VM へ渡る。VM は一時的で、時間・メモリ・GPU の利用枠がある |
+
+迷ったら、まず Pyodide とローカル CLI で軽く確かめ、重い処理だけを Colab に寄せるのが基本形です。
+
+## 2. 操作動線
+
+### 2.1 動線 B の標準手順（変換して Colab で開く） {#workflow-b}
+
+1. **Editor で文書を作る。** テンプレートライブラリから目的の雛形を選ぶか、`.qmd` を読み込みます（[2.3](#editor-basics)）。編集は Editor 側で行い、正本を `.qmd` に置きます。
+
+2. **QMD を保存する。** Editor の自動保存は端末内（`localStorage`）への保存であり、ファイルの書き出しではありません。ファイルとして残すには「QMD を保存」で `.qmd` をダウンロードします。
+
+3. **`.ipynb` に変換する。** ローカルのターミナルで実行します（変換はコードを実行しません）。
+
+```bash
+quarto convert notebook.qmd
+# 同じディレクトリに notebook.ipynb が生成される
+```
+
+4. **GitHub へ push する。**
+
+```bash
+git add notebook.ipynb
+git commit -m "Add converted notebook"
+git push origin main
+```
+
+5. **Colab で開く。** 公開リポジトリなら URL を組み立てるだけです。
+
+```text
+https://colab.research.google.com/github/<ユーザー名>/<リポジトリ名>/blob/<ブランチ>/<パス>/ファイル.ipynb
+```
+
+   例：このリポジトリのノートブックは `https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/setup/quarto_editor_colab_guide.ipynb` の形式です。
+
+6. **ランタイムを設定する。** GPU が必要なら「ランタイム」→「ランタイムのタイプを変更」でアクセラレータを選びます。CPU で足りる処理はそのままで構いません。
+
+7. **上から順に実行する。** 変換直後は outputs が空です。「ランタイム」→「すべてのセルを実行」で、環境確認セルから順に実行します。失敗したセルがあれば、そのセルと前提セル（import やデータ読み込み）を見直してから再実行します。
+
+8. **結果を持ち帰る。** 必要な出力はダウンロードするか Google Drive / GitHub へ保存します。VM 内のファイルは切断・リセットで失われます。
+
+9. **`.qmd` を更新したら、手順 3〜5 を繰り返す。** `.qmd` を直すたびに再変換して push します。変換忘れを防ぐには GitHub Actions の自動変換が有効です（[6.3](#github-actions)）。
+
+::: {.callout-warning}
+## 正本の置き場所
+
+Colab 上で直接編集した `.ipynb` は、次の `quarto convert` で上書きされます。**編集の正本は常に `.qmd`（Editor 側）**に置き、Colab は実行環境として使ってください。Colab で試した変更を残したい場合は、Editor 側の `.qmd` に転記してから再変換します。
+:::
+
+### 2.2 動線 A の標準手順（Editor 内で Colab 実行） {#workflow-a}
+
+#### 前提条件
+
+| 項目 | 必要なもの |
+|---|---|
+| 実行環境 | Node.js 18 以降 / npm、インターネット接続 |
+| Colab CLI | `google-colab-cli`（`colab version` が通ること） |
+| 認証 | `colab auth` を一度実行し、Google アカウントで許可済みであること |
+| ローカル API | `npm run server` を起動（`http://localhost:3001`） |
+| 画面 | デスクトップ版、または Web 版 / PWA 版（ローカルの `npm run server` に接続できること） |
+| 利用枠 | Google アカウントの Colab 利用枠（CPU / GPU）に依存 |
+
+静的に公開された環境（Vercel など）にはローカル API も `colab` コマンドも存在しないため、動線 A は利用できません。Web 版を使う場合は、ローカルで API サーバーを起動したうえで接続します。
+
+#### 準備（初回のみ）
+
+```bash
+# google-colab-cli をインストール（uv を使用）
+uv tool install google-colab-cli
+
+# 初回のみ認証（ブラウザが開いて Google アカウントで許可）
+colab auth
+
+# 導入確認
+colab version
+```
+
+#### 実行手順
+
+1. **リポジトリのルートで API サーバーを起動します**（別のターミナルでも可）。
+
+```bash
+cd /path/to/quarto-editor-pe
+npm run server
+```
+
+   Web 版を開発サーバーで使う場合は、別ターミナルで `npm run dev` も起動します。インストール済みのデスクトップ版を使う場合、`npm run dev` は不要です。Colab を使うときだけ `npm run server` を起動してください。
+
+2. **Editor のヘッダー「Colab」ボタンでメニューを開きます。** ボタン横のドットの色で状態が分かります。
+
+| 色 | 意味 | 次にすること |
+|---|---|---|
+| 緑 | セッションがアクティブ | そのまま「Colab で実行」、または「停止」 |
+| 黄 | CLI は利用可能だがセッション未作成 | 「Colab で実行」、または「セッションを作成」 |
+| 赤 | `google-colab-cli` 未導入、またはローカル API に接続できない | `npm run server` の起動、`colab` の導入・認証を確認 |
+| グレー | 状態を確認中 | 少し待つ、または「状態を更新」 |
+
+3. **計算リソース（CPU / GPU T4 / GPU L4 / GPU A100）を選択します。** GPU が利用できないプランでは CPU を選んでください。
+
+4. **「Colab で実行」をクリックします。** 初回は「セッション作成 → Quarto CLI の自動セットアップ → アップロード → レンダリング → ダウンロード」と進み、数分かかります。2 回目以降はセッションが残っていれば Quarto の再インストールは行われません。完了すると、レンダリング済み HTML がアプリ内のプレビュー画面に表示されます。
+
+5. **使い終わったら「停止」で VM を停止します。** セッションの実体は Google 側にあり、アプリを閉じてもすぐには停止されません。未使用のまま放置すると Colab のクォータを消費するため、不要になったら必ず停止してください。
+
+#### タイムアウトの目安（開発者向け）
+
+ローカル API（`server/quarto-api.js`）の主なエンドポイントは次のとおりです。
+
+| Method | Path | 戻り値 |
+|---|---|---|
+| GET | `/api/colab/health` | `{ available, version?, message? }` |
+| GET | `/api/colab/status` | `{ running, message, accelerator? }` |
+| POST | `/api/colab/ensure` | `{ created, sessionName }` |
+| POST | `/api/colab/render` | `{ html, format }` |
+| POST | `/api/colab/stop` | `{ stopped: true }` |
+
+| 処理 | タイムアウト |
+|---|---|
+| CLI の存在確認（`colab version`） | 15 秒 |
+| セッション作成（`colab new`） | 600 秒 |
+| Quarto セットアップ（VM 上） | 600 秒 |
+| レンダリング（`colab exec`） | 600 秒 |
+| アップロード（`colab upload`） | 120 秒 |
+| ダウンロード（`colab download`） | 300 秒 |
+| 停止（`colab stop`） | 120 秒 |
+
+### 2.3 Editor 側の基本操作メモ {#editor-basics}
+
+- **テンプレートの適用**: テンプレートライブラリからカテゴリ（「Colab」を含む）を選んで雛形を適用し、YAML のタイトルと本文を自分の題材に置き換えます。各テンプレートの作りと置き換え箇所は [3章](#template-catalog) にまとめました。
+- **保存と書き出し**: 編集後およそ 800 ミリ秒で端末内に自動保存されますが、これはファイル書き出しではありません。`.qmd` として残すには「QMD を保存」を使います。サイトデータの削除やプライベートブラウズでは復元できません。
+- **読み込み**: `.qmd` / `.md` / `.txt` を現在の文書へ読み込めます。既存の `.qmd`（このリファレンスを含む）を Editor で開いて編集し、そのまま動線 B の変換に回せます。
+- **フロントマター**: フォームと YAML の両方から編集できます。Colab 前提の設定は [4章](#yaml-reference) を参照してください。
+
+## 3. テンプレートカタログ {#template-catalog}
+
+Editor のテンプレートライブラリには、カテゴリ「Colab」に 11 件の雛形が組み込まれています（`id` はテンプレートライブラリ内部の識別子です）。いずれも Python チャンクを主体とし、Colab の VM でそのまま実行できることを前提に、データが無い場合はサンプルで続行する作りになっています。
+
+| # | テンプレート（id） | 用途 | ランタイム | 形式 |
+|---|---|---|---|---|
+| 1 | Colab 研究ノート・実験ログ（`colab-research-log`） | 仮説→方法→結果→考察の記録 | Quarto + Google Colab | html |
+| 2 | Colab データ分析レポート（`colab-data-analysis`） | CSV 読込、EDA、前処理、可視化、結論 | Quarto + Google Colab | html |
+| 3 | Colab 機械学習実験（`colab-ml-experiment`） | GPU 確認、モデル定義、訓練、評価、保存 | Quarto + Google Colab | html |
+| 4 | Colab チュートリアル・再現用ノート（`colab-tutorial`） | セットアップ手順と Open in Colab バッジ付きの公開向け文書 | Quarto + Google Colab | html |
+| 5 | Colab Webスクレイピング・データ収集（`colab-web-scraping`） | `requests` と BeautifulSoup による収集 | Quarto + Google Colab | html |
+| 6 | Colab 時系列分析・予測（`colab-timeseries`） | 日付読込、リサンプリング、移動平均による予測 | Quarto + Google Colab | html |
+| 7 | Colab 日本語テキスト分析（`colab-japanese-text`） | Janome による形態素解析と頻出語集計 | Quarto + Google Colab | html |
+| 8 | Colab 生成AI（テキスト生成）（`colab-generative-ai`） | GPU 確認と Hugging Face `transformers` による生成 | Quarto + Google Colab | html |
+| 9 | Colab Google Drive連携レポート（`colab-drive-report`） | Drive マウント、CSV 読込、結果の書き戻し | Quarto + Google Colab | html |
+| 10 | Colab Dashboard レポート（`colab-dashboard-report`） | `format: dashboard` の指標カードとグラフ | Quarto + Google Colab | dashboard |
+| 11 | Colab marimo ノートブック（`colab-marimo`） | Colab VM 上で marimo を起動し反応型に編集 | Quarto + Google Colab + marimo | html |
+
+### 3.1 個別テンプレートの要点 {#per-template}
+
+4. **チュートリアル・再現用ノート**は、他者が Colab で再現することを前提にした公開向けの型です。冒頭に「Open in Colab」バッジ（`code-links`）を持ち、準備セルに `!pip install` の置き場があります。バッジを自動挿入したい場合は `quarto-colab` 拡張を使います（[6.2](#quarto-colab-ext)）。
+
+10. **Dashboard レポート**だけ `format: dashboard` です。変換後のノートブックを Colab で実行すると、セル出力がダッシュボードの要素として組み立てられます。カードの見出しはチャンクオプションの `#| title:` で指定します（`##` / `###` の見出しテキスト自体はレイアウト用で表示されません）。
+
+11. **marimo ノートブック**は、Colab の VM 上で marimo サーバーを起動（ポート 2718）し、プロキシ URL 経由でブラウザから反応型ノートブックを編集する型です。画面操作なしの自動実行ではプロキシ URL を取得できませんが、サーバー自体は VM 内で起動したままになります。
+
+9. **Google Drive連携レポート**は、画面操作なしの自動実行では承認画面が出ないため、マウントをスキップしてサンプルデータで続行する作りです。実際に Drive を読む場合は、Colab の画面で先にマウントするか、ターミナルで `colab drivemount -s quarto-pe` を実行して承認しておきます。
+
+各テンプレートの本文構成やセル配置の詳細は、Editor のガイド「Colab テンプレート集」（<https://quarto-editor-pe.vercel.app/guides/colab-templates.html>）が正本です。本書の役割は、適用後の「置き換える箇所」と「動線上の注意点」を押さえることです。
+
+## 4. テンプレートの構造リファレンス {#yaml-reference}
+
+### 4.1 推奨する YAML フロントマター
+
+```yaml
+---
+title: "タイトル"
+author: "作者名"
+date: today
+format:
+  html:
+    toc: true              # 目次を表示
+    code-fold: true        # コードを折りたたむ
+    code-summary: "コードを表示"
+    fig-width: 8
+    fig-height: 5
+    fig-dpi: 150
+execute:
+  warning: false           # 警告を非表示
+  message: false           # メッセージを非表示
+  echo: true               # コードを表示
+---
+```
+
+| 設定 | 効果 | 注意点 |
+|---|---|---|
+| `toc: true` | 見出しから目次を生成 | HTML 出力で有効 |
+| `code-fold: true` | コードを折りたたむ | Colab の `.ipynb` では見た目が異なる |
+| `fig-width` / `fig-height` | 図のサイズを指定 | 単位はインチ |
+| `fig-dpi` | 図の解像度を指定 | 大きくするとファイルサイズが増える |
+| `warning: false` | 警告を非表示 | デバッグ時は `true` に戻す |
+| `message: false` | メッセージを非表示 | 読み込み状況が見えなくなる |
+| `echo: true` | コードを表示 | 教材では `true`、配布物では `false` も可 |
+
+::: {.callout-warning}
+`code-fold` や `fig-width` は Quarto の HTML 出力向け設定です。Colab が表示する `.ipynb` では、すべてが同じように反映されるわけではありません。「効く設定」と「表示上の記録」とを混同しないでください（対応表は [1.2](#mechanism-b)）。
+:::
+
+### 4.2 チャンクオプション
+
+| オプション | 例 | Colab（`.ipynb`）での扱い |
+|---|---|---|
+| `#\| echo:` | `#\| echo: true` | コメントとして保持。Colab では常時表示される |
+| `#\| warning:` | `#\| warning: false` | コメントとして保持（実行抑制にはならない） |
+| `#\| title:` | `#\| title: 件数` | Dashboard ではカード見出しとして使われる |
+| `#\| eval:` | `#\| eval: false` | コメントとして保持。Colab では手動実行できる（Quarto レンダリング時だけ無効化される目安） |
+
+### 4.3 新規テンプレートの最小スケルトン
+
+自分で新しい雛形を作るときの最小形です。冒頭の環境確認セルを必ず置くと、ランタイムの差異（Python のバージョン、GPU の有無）に気づきやすくなります。
+
+````markdown
+---
+title: "実験名: 題材"
+format:
+  html:
+    toc: true
+execute:
+  echo: true
+  warning: false
+---
+
+## 目的
+
+ここに目的を書きます。
+
+```python
+# Colab の実行環境を確認する（実際に書くときは ```{python} とする）
+import sys
+import platform
+
+print(f"Python: {sys.version.split()[0]}")
+print(f"Platform: {platform.platform()}")
+```
+
+## 結果
+
+## 考察
+````
+
+このスケルトンは、実際にこの文書でも使っている形です。次のセルがその実例です（Colab でもローカルでも実行できます）。
+
+```{python}
+import platform
+import sys
+
+print(f"Python: {sys.version.split()[0]}")
+print(f"Platform: {platform.platform()}")
+```
+
+## 5. データとシークレットの扱い {#data}
+
+`data.csv` のような相対パスは、Colab の VM には存在しません。データの置き場所を先に決めることが、テンプレートを動かす前提条件です。
+
+| 方法 | やり方 | 向いているケース | 注意点 |
+|---|---|---|---|
+| アップロード | `from google.colab import files` の `files.upload()` | 小さい一時ファイル | VM をリセットすると消える |
+| Google Drive | `drive.mount("/content/drive")` | 大きいデータ、継続利用 | 初回は許可画面が必要。画面操作なしの自動実行ではマウントできない |
+| 外部取得 | GitHub / 公開 URL / GCS 等から取得 | 再現性と共有が重要なデータ | 取得元と版を記録する |
+
+パス規約の目安は次のとおりです。
+
+- VM 内の一時領域: `/content/` 配下。ダウンロードもできます。
+- Drive: `/content/drive/My Drive/...` 配下。永続化したい成果物はここか外部へ退避します。
+- 相対パス（`data.csv`）は、ノートブックと同じディレクトリにファイルがある場合（ローカル実行時）にだけ効きます。Colab では存在しません。
+
+API キーやトークンはコードに直接書かず、Colab のシークレット機能から参照します。公開リポジトリには、シークレットを含む `.ipynb`（出力セルにキーが残った版）を push しないでください。
+
+```{python}
+#| eval: false
+try:
+    from google.colab import userdata
+
+    api_key = userdata.get("API_KEY")  # シークレット名は Colab 画面で登録したもの
+    print("取得できました" if api_key else "未設定です")
+except Exception as e:
+    print(f"シークレットを取得できませんでした（{type(e).__name__}）。Colab 画面で登録してください。")
+```
+
+再現性のために、実行環境の要約（Python と主要パッケージの版数）を最初のセルで記録するのが安全です。
+
+```{python}
+import importlib.metadata
+
+for pkg in ("pandas", "numpy", "matplotlib"):
+    try:
+        print(f"{pkg}: {importlib.metadata.version(pkg)}")
+    except importlib.metadata.PackageNotFoundError:
+        print(f"{pkg}: （未導入）")
+```
+
+## 6. 変換の仕組みと自動化 {#conversion}
+
+### 6.1 `quarto convert` がすること／しないこと
+
+`quarto convert` は Pandoc を呼び出し、`.qmd` を `.ipynb`（nbformat 4 の JSON）へ書き出します。
+
+| 変換されるもの | 内容 |
+|---|---|
+| Markdown 本文 | markdown セル |
+| コードチャンク | code セル（チャンクオプションは `#\|` コメントとして保持） |
+| YAML フロントマター | 最初の Markdown セルの先頭（バージョンにより raw セル） |
+
+生成される JSON の骨格は次のとおりです。
+
+```json
+{
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": ["---\n", "title: \"実験ログ\"\n", "format: html\n", "---\n"]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {},
+      "outputs": [],
+      "source": ["#| echo: true\n", "print('hello')"]
+    }
+  ],
+  "metadata": {
+    "kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}
+  },
+  "nbformat": 4,
+  "nbformat_minor": 4
+}
+```
+
+変換が**しないこと**も重要です。
+
+- **コードを実行しない** — outputs は空のままです。実行は Colab 側で行います。
+- **パッケージをインストールしない** — `!pip install` はセルに残るだけで、変換時には動きません。
+- **データをアップロードしない** — 相対パスは Colab のファイルシステムには存在しません。
+- **カーネルを切り替えない** — `kernelspec` は付与されますが、Colab の実行環境は別途選択します。
+
+変換結果のセル構成は、次のように確認できます。
+
+```bash
+python -c "import json; nb=json.load(open('notebook.ipynb')); print([c['cell_type'] for c in nb['cells']])"
+```
+
+### 6.2 `quarto-colab` 拡張（任意）
+
+コミュニティ製の `{quarto-colab}` 拡張を使うと、レンダリング時に「Open in Colab」バッジの挿入や、多言語セルの magic コマンド変換を自動化できます。
+
+```bash
+quarto add coatless-quarto/colab
+```
+
+指定は YAML の `filters: [colab]` と `colab:` ブロックで行います（`gh-user` / `gh-repo` / `gh-branch`）。対応言語と magic は次のとおりです。
+
+| 言語 | magic | 補足 |
+|---|---|---|
+| Python | 不要 | Colab の標準カーネル |
+| R | `%%R` | `rpy2` をセットアップ |
+| SQL | `%%sql` | `jupysql` を利用 |
+| Julia | `%%julia` | `juliacall` を利用 |
+| Octave | `%%octave` | `oct2py` を利用 |
+
+要件は Quarto 1.11.0 以上、Colab から参照するため GitHub リポジトリは public であることなどです。拡張は開発中の位置づけのため、導入する場合は出力を確認してください。HTML 出力へのバッジ自動挿入は未対応で、`code-links` を手動設定します（[3.1](#per-template) のチュートリアル型参照）。
+
+### 6.3 GitHub Actions で自動変換する {#github-actions}
+
+`.qmd` を更新するたびに `.ipynb` を自動生成し、同じリポジトリへコミットする設定です。変換忘れを防ぎ、Colab のリンクを常に最新に保てます。
+
+```yaml
+name: Convert QMD to IPYNB
+
+on:
+  push:
+    paths:
+      - "**/*.qmd"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: qmd-to-ipynb
+  cancel-in-progress: true
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Convert all QMD files
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            echo "Converting $file"
+            quarto convert "$file"
+          done < <(find . -name "*.qmd" -not -path "./_extensions/*" -print0)
+
+      - name: Commit and push
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -- "*.ipynb"
+          if git diff --cached --quiet; then
+            echo "No notebook changes."
+            exit 0
+          fi
+          git commit -m "Auto-convert .qmd to .ipynb"
+          git push
+```
+
+設定の要点は、`paths: "**/*.qmd"` で QMD 変更時だけ起動すること（生成物の commit では再起動しない）、`permissions: contents: write` が push に必要であること、`find -print0` と `while read -d ''` で空白を含むファイル名に対応することです。生成物を同じブランチへ push する運用ではレビューが煩雑になりがちなので、公開用ブランチやディレクトリを分ける方法も検討してください。
+
+## 7. トラブルシューティング
+
+| 症状 | 主な原因 | 対処 |
+|---|---|---|
+| Colab で 404 になる | リポジトリが private、ブランチ名やパスの誤り、push 忘れ | 公開設定、`blob/main/...` の綴り、ファイルの存在を確認する |
+| ノートブックが空に見える | 変換前のファイルを開いている、JSON が壊れている | `.ipynb` を開いているか確認し、JSON を検証する |
+| コードセルが実行できない | セル種別が想定と違う（raw / markdown）、カーネルが違う | セル種別と `kernelspec` を確認し、必要なら再変換する |
+| `ModuleNotFoundError` | Colab にパッケージがない | `!pip install パッケージ名` を先頭セルに追加する |
+| `FileNotFoundError` | データが VM にない、相対パスが違う | アップロード、Drive マウント、外部取得に切り替える（[5章](#data)) |
+| outputs が空のまま | `quarto convert` は実行しない | Colab で上から順に実行する |
+| バッジが表示されない | 拡張が無効、Jupyter 形式で出力していない | `filters: [colab]` と `format: jupyter` を確認する。HTML では `code-links` を手動設定する |
+| URL に空白があると開けない | パスが URL エンコードされていない | 空白は `%20` に置き換える |
+| 日本語のパスが開けない | URL エンコード漏れ | パスを URL エンコードする |
+| GPU が使えない | ランタイムが CPU | 「ランタイムのタイプを変更」で GPU を選ぶ。プラン依存の可否も確認する |
+| 実行が途中で止まる | 無料枠の時間・メモリ・GPU 上限 | 処理を分割し、不要なセッションを停止する |
+| 出力が消えた | VM のリセット、ランタイム切断（動線 B）／セッション失効（動線 A） | 必要な出力を保存してから再実行する |
+| 動線 A で「Colab」ボタンが赤い | ローカル API 未起動、または `colab` 未導入・未認証 | `npm run server` の起動、`uv tool install google-colab-cli`、`colab auth`、`colab version` を確認する |
+| 動線 A で結果が返らない | 実行中にプレビューを閉じた | 再度「Colab で実行」する（閉じた実行の結果は自動では再表示されない） |
+| Drive マウントがスキップされる | 画面操作なしの自動実行では承認画面が出ない | Colab 画面で先にマウントするか、`colab drivemount -s quarto-pe` で承認しておく |
+
+## 8. チェックリスト
+
+### 実行前
+
+- [ ] 正本は `.qmd` か。Colab 上の `.ipynb` を直接編集していないか
+- [ ] `.qmd` を最新の状態で再変換し、GitHub へ push 済みか（動線 B）
+- [ ] データの置き場所を決めたか（アップロード／Drive／外部取得）。相対パスに依存していないか
+- [ ] 必要なパッケージの導入セル（冒頭）を置いたか
+- [ ] GPU が必要な処理か。ランタイム（CPU / T4 / L4 / A100）の選択がプランと合っているか
+- [ ] 機密情報（API キー、個人情報、未公開データ）が文書・出力に含まれていないか
+
+### 公開・共有前
+
+- [ ] リポジトリは public か。Colab URL のユーザー名・リポジトリ名・ブランチ・パスが正しいか
+- [ ] 「Open in Colab」バッジのリンク先が実在する `.ipynb` を指しているか
+- [ ] シークレットやキーが出力セルに残っていないか
+
+### 終了時
+
+- [ ] 必要な成果物を VM の外（Drive / GitHub / ダウンロード）へ退避したか
+- [ ] 動線 A では「停止」でセッション `quarto-pe` を止めたか（放置するとクォータを消費する）
+- [ ] Colab 上で試した変更を Editor 側の `.qmd` に転記したか
+
+## 9. Editor テンプレートへの組み込み方
+
+このリファレンスを Editor のテンプレートライブラリに組み込む場合は、カテゴリ「Colab」の既存テンプレートと同じフィールド構成で登録します。
+
+| フィールド | このリファレンスでの値 | 備考 |
+|---|---|---|
+| `id` | `colab-editor-reference` | 既存の `colab-*` と衝突しない一意な識別子 |
+| `category` | `Colab` | 既存カテゴリに相乗りする |
+| `title` | `Colab リファレンス（Editor からの動線）` | ライブラリ上の表示名 |
+| `description` | Editor から Colab を使う2つの動線、前提条件、データの受け渡し、トラブルシューティングをまとめたリファレンス | 一覧に表示される要約 |
+| `runtime` | `Quarto + Google Colab` | 既存 Colab テンプレートに合わせる |
+| `language` | `python` | 主なチャンク言語 |
+| `format` | `html` | フロントマターの `format` と一致させる |
+| `sourceUrl` | この `.qmd` の GitHub 表示 URL | 出典リンク |
+| `content` | この `.qmd` の本文全体 | JS 側に埋め込む場合はバッククォート等をエスケープする |
+
+登録の際は、本文中のコードフェンス（`` ``` ``）と JS テンプレートリテラルの衝突に注意してください。既存の埋め込みテンプレートでは、本文中のフェンスをエスケープして保持しています。
+
+## 10. 参考リンクと用語
+
+**参考リンク**
+
+- Quarto Editor PE: <https://quarto-editor-pe.vercel.app/editor>
+- 使い方ガイド: <https://quarto-editor-pe.vercel.app/usage>
+- QMD を Colab で開く（仕組みと4手法）: <https://quarto-editor-pe.vercel.app/guides/qmd-to-colab.html>
+- Colab テンプレート集（11テンプレート詳細）: <https://quarto-editor-pe.vercel.app/guides/colab-templates.html>
+- Google Colab: <https://colab.research.google.com>
+- Quarto（公式）: <https://quarto.org/>
+
+**表記**
+
+| 用語 | 表記 | 備考 |
+|---|---|---|
+| Google Colab | `Google Colab` / `Colab` | `Collab` ではない |
+| Quarto | `Quarto` | 頭文字は大文字 |
+| Jupyter Notebook | `Jupyter Notebook` | `Jupiter` ではない |
+| GitHub | `GitHub` | `H` を大文字に |
+| pandas / matplotlib | すべて小文字 | |
+| PyTorch / scikit-learn | 公式表記どおり | ハイフンを入れる |
+| YAML / JSON / HTML | 頭字語は大文字 | |
+
+## 付録：この文書の再生成手順 {#appendix-regenerate}
+
+Colab 実行版（`setup/quarto_editor_colab_guide.ipynb`）は、正本の `.qmd` から次の手順で再生成します。
+
+```bash
+# リポジトリルートで実行
+quarto convert setup/quarto_editor_colab_reference.qmd
+mv setup/quarto_editor_colab_reference.ipynb setup/quarto_editor_colab_guide.ipynb
+```
+
+変換後は、ノートブック先頭に対象パスの「Open in Colab」バッジセルを挿入します（このリポジトリの他のノートブックと同じ形式です）。
+
+```html
+<a href="https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/setup/quarto_editor_colab_guide.ipynb" target="_parent"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open In Colab"/></a>
+```
+
+あわせて、メタデータの `colab.name` を `quarto_editor_colab_guide.ipynb` に設定します。収録リストへの登録は `_data/contents.json` を編集し、`python3 scripts/build_site.py` を実行してください（生成領域を直接編集しないこと）。

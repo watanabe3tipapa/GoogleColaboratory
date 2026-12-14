@@ -49,6 +49,20 @@
     {
       "category": "setup",
       "kind": "notebook",
+      "title": "Quarto Editor PE × Colab リファレンス",
+      "tag": "reference",
+      "description": "Quarto Editor PE から Google Colab を使うためのテンプレートと操作動線のリファレンス（Editor 内実行と QMD→IPYNB 変換の2動線、前提条件、データの受け渡し、自動変換、トラブルシューティング）。正本は quarto_editor_colab_reference.qmd。",
+      "readme_description": "Quarto Editor PE × Google Colab のテンプレート・操作動線リファレンス（2動線の前提・手順・データ受け渡し・自動変換・困ったとき）",
+      "format": ".ipynb",
+      "metric_label": "Workflow",
+      "metric_value": "Editor → Colab",
+      "status": "実行可",
+      "path": "setup/quarto_editor_colab_guide.ipynb",
+      "rendered": true
+    },
+    {
+      "category": "setup",
+      "kind": "notebook",
       "title": "method4colab_ssh",
       "tag": "非推奨",
       "tag_class": "warn",
