@@ -248,7 +248,7 @@ format:
       <div class="card-header">
         <h3 class="card-title">strata_colab_guide <span class="tag">llm</span></h3>
       </div>
-      <p class="card-body">Colab 上で Strata 推論エンジンをセットアップし、OpenAI 互換 API でチャットする手順。</p>
+      <p class="card-body">Colab 上で Strata 推論エンジンをセットアップし、OpenAI 互換 API でチャットする手順。GPU診断と空き容量（約70GB）の事前チェックセルつき。実機再検証は未実施のため要GPU。</p>
       <div class="card-metrics">
         <div><span class="label">Format</span><strong>.ipynb</strong></div>
         <div><span class="label">GPU</span><strong>L4 / A100 推奨</strong></div>
@@ -355,7 +355,7 @@ format:
       <div class="card-header">
         <h3 class="card-title">colab_gui_desktop <span class="tag">demo</span></h3>
       </div>
-      <p class="card-body">Xvfb + noVNC の仮想デスクトップを立て、PyAutoGUI / Selenium で Colab を GUI 操作するデモ。</p>
+      <p class="card-body">Xvfb + noVNC の仮想デスクトップを立て、PyAutoGUI / Selenium / Playwright で Colab を GUI 操作するデモ。2026-12-14 に静的再点検（保存先パス・証明書・トンネル導入などの不具合を修正。Colab 実機での再実行は未検証のため要確認）。</p>
       <div class="card-metrics">
         <div><span class="label">Format</span><strong>.ipynb</strong></div>
         <div><span class="label">Run</span><strong>Google Colab</strong></div>
@@ -398,7 +398,7 @@ format:
       <div class="card-header">
         <h3 class="card-title">Lean 4 演習と具体例 <span class="tag">Lean 4</span></h3>
       </div>
-      <p class="card-body">Lean 4 Tutorial「実践」の演習問題と具体例集を Colab で実行できる形にしたノートブック。elan で Lean を導入し、各コードを検証しながら学べます。</p>
+      <p class="card-body">Lean 4 Tutorial「実践」の演習問題と具体例集を Colab で実行できる形にしたノートブック。elan で Lean を導入し、各コードを検証しながら学べます。演習前のセットアップ確認セルつき。</p>
       <div class="card-metrics">
         <div><span class="label">Format</span><strong>.ipynb</strong></div>
         <div><span class="label">Source</span><strong>lean4-tutorial</strong></div>

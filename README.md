@@ -20,7 +20,7 @@ Google Colab で使用したノートブックと技術ガイドを、用途ご�
 | data | [getrails.ipynb](data/getrails.ipynb) | ノートブック版 | 実行可 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/data/getrails.ipynb) |
 | data | [graph_tutorial_colab.ipynb](data/graph_tutorial_colab.ipynb) | graph-tutorial（EBPM）の公開データを Colab で探索・可視化する版（全指標カタログ・主要指標・人口・EBPMリポジトリ） | 実行可 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/data/graph_tutorial_colab.ipynb) |
 | data | [graph_collection_starter.ipynb](data/graph_collection_starter.ipynb) | graph-tutorial式データ収集スターター（Colabフォーム中心・全指標検索/オンデマンド取得/バッチ収集/品質チェック/CSV保存） | 実行可 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/data/graph_collection_starter.ipynb) |
-| llm | [strata_colab_guide.ipynb](llm/strata_colab_guide.ipynb) | Colab 上で Strata 推論エンジンを動かし、OpenAI 互換 API で利用 | 要GPU | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/llm/strata_colab_guide.ipynb) |
+| llm | [strata_colab_guide.ipynb](llm/strata_colab_guide.ipynb) | Colab 上で Strata 推論エンジンを動かし、OpenAI 互換 API で利用（事前チェックつき・要GPU） | 要GPU | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/llm/strata_colab_guide.ipynb) |
 | llm | [qwen4_35b_a3b_gsq_rco_feature.ipynb](llm/qwen4_35b_a3b_gsq_rco_feature.ipynb) | 特集「Qwen4-35B-A3B（量子化）モデル」— GSQ-RCO GGUF の概要・ベンチマークと、無料 Colab では試用を見送った理由の記録（2026-12-11 時点） | 記録のみ | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/llm/qwen4_35b_a3b_gsq_rco_feature.ipynb) |
 | llm | [qwen4_lookatmyquant_feature.ipynb](llm/qwen4_lookatmyquant_feature.ipynb) | 特集「Qwen4-35B-A3B LookAtMyQuant 3.5-10.6GB」— フラッシュストリーミング型量子化の概要・精度と、無料 Colab（T4）では見送りとする検討記録（2026-12-11 時点） | 記録のみ | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/llm/qwen4_lookatmyquant_feature.ipynb) |
 | mcp | [colab-mcp-cms-guide.html](mcp/colab-mcp-cms-guide.html) | Colab MCP Server を Web 公開し、PWA から CMS を構成するガイド | HTML正本 | [読む](mcp/colab-mcp-cms-guide.html) |
@@ -29,9 +29,9 @@ Google Colab で使用したノートブックと技術ガイドを、用途ご�
 | mcp | [colab_mcp_marimo_pwa_architecture.ipynb](mcp/colab_mcp_marimo_pwa_architecture.ipynb) | marimo × PWA 調査のノートブック版 | HTML正本 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/mcp/colab_mcp_marimo_pwa_architecture.ipynb) |
 | mcp | [pwa-colab-connection-guide.html](mcp/pwa-colab-connection-guide.html) | PWA から Colab の GPU / TPU を活用する接続ガイド | HTML正本 | [読む](mcp/pwa-colab-connection-guide.html) |
 | mcp | [pwa_colab_connection_guide.ipynb](mcp/pwa_colab_connection_guide.ipynb) | PWA 接続ガイドのノートブック版 | HTML正本 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/mcp/pwa_colab_connection_guide.ipynb) |
-| mcp | [colab_gui_desktop.ipynb](mcp/colab_gui_desktop.ipynb) | 仮想デスクトップ＋ブラウザ自動化デモ | 要確認 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/mcp/colab_gui_desktop.ipynb) |
+| mcp | [colab_gui_desktop.ipynb](mcp/colab_gui_desktop.ipynb) | 仮想デスクトップ＋ブラウザ自動化デモ（2026-12静的再点検済み・実機検証は要確認） | 要確認 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/mcp/colab_gui_desktop.ipynb) |
 | verification | [houritsu_git.ipynb](verification/houritsu_git.ipynb) | e-Gov 法令検索 API から法令データを取得し、施行日ごとの Git 履歴として再構築する検証 | 要時間 | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/verification/houritsu_git.ipynb) |
-| verification | [lean4_practice.ipynb](verification/lean4_practice.ipynb) | Lean 4 Tutorial「実践」の演習と具体例の Colab 版（Lean を実行して検証） | 要セットアップ | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/verification/lean4_practice.ipynb) |
+| verification | [lean4_practice.ipynb](verification/lean4_practice.ipynb) | Lean 4 Tutorial「実践」の演習と具体例の Colab 版（Lean を実行して検証・セットアップ確認つき） | 要セットアップ | [開く](https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/verification/lean4_practice.ipynb) |
 <!-- /GENERATED:TABLE -->
 
 ## ディレクトリ構成
