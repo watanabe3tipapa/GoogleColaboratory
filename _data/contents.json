@@ -29,6 +29,11 @@
       "key": "verification",
       "label": "検証",
       "description": "データと履歴の正確性を確かめる"
+    },
+    {
+      "key": "tools",
+      "label": "Colabツール",
+      "description": "音楽記法・CADなどColabで試す創作と設計のツール"
     }
   ],
   "entries": [
@@ -287,6 +292,34 @@
       "metric_value": "lean4-tutorial",
       "status": "要セットアップ",
       "path": "verification/lean4_practice.ipynb",
+      "rendered": true
+    },
+    {
+      "category": "tools",
+      "kind": "notebook",
+      "title": "ColabでもMusic-abc記法が使えるよ",
+      "tag": "music",
+      "description": "ABC記法（テキストで書く楽譜）を Colab で描画・保存するスターター。音階・童謡・コードネームの例と、フォームで調を選ぶ自作メロディの雛形つき。",
+      "readme_description": "ABC記法をColabで描画・保存（音階/童謡/和音/自作メロディ）",
+      "format": ".ipynb",
+      "metric_label": "Render",
+      "metric_value": "abcjs",
+      "status": "実行可",
+      "path": "tools/abc_music_colab.ipynb",
+      "rendered": true
+    },
+    {
+      "category": "tools",
+      "kind": "notebook",
+      "title": "ColabでもCADができる",
+      "tag": "cad",
+      "description": "CadQuery でパラメトリックCADを Colab で試すスターター。穴あき板・L字ブラケット・寸法フォームの例と、STEP/STL/SVG書き出しまで。初回はライブラリ導入が必要。",
+      "readme_description": "CadQueryでパラメトリックCAD（穴あき板/L字金具/STEP・STL書き出し）",
+      "format": ".ipynb",
+      "metric_label": "Library",
+      "metric_value": "CadQuery",
+      "status": "要セットアップ",
+      "path": "tools/colab_cad.ipynb",
       "rendered": true
     }
   ]

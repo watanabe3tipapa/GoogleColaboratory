@@ -37,6 +37,8 @@ website:
         href: "index.qmd#mcp"
       - text: "検証"
         href: "index.qmd#verification"
+      - text: "Colabツール"
+        href: "index.qmd#tools"
 # /GENERATED:NAVBAR
 
 format:

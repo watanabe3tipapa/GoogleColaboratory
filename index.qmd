@@ -14,9 +14,9 @@ format:
   <p class="hero-lead">ワークショップや実験で使った Google Colab ノートブックと技術ガイドを、カテゴリー別に陳列したアーカイブです。気になるノートブックは、そのまま Colab で開いて実行できます（各カードには状態ラベルも併記しています）。新着として、graph-tutorial 式のデータ収集スターターと、Quarto Editor PE から Colab を使うためのリファレンスを追加しました。</p>
   <div class="hero-meta">
     <!-- GENERATED:HERO:START -->
-    <span class="meta-pill"><span class="dot"></span>公開中: <strong>18</strong> ノートブック</span>
+    <span class="meta-pill"><span class="dot"></span>公開中: <strong>20</strong> ノートブック</span>
     <span class="meta-pill"><strong>4</strong> ガイド</span>
-    <span class="meta-pill"><strong>6</strong> カテゴリ</span>
+    <span class="meta-pill"><strong>7</strong> カテゴリ</span>
     <span class="meta-pill">Quarto + GitHub Pages</span>
     <!-- /GENERATED:HERO -->
   </div>
@@ -31,9 +31,9 @@ format:
     </div>
     <div class="update-metrics">
       <!-- GENERATED:METRICS:START -->
-      <div class="metric"><span>収録</span><strong>18</strong></div>
+      <div class="metric"><span>収録</span><strong>20</strong></div>
       <div class="metric"><span>ガイド</span><strong>4</strong></div>
-      <div class="metric"><span>カテゴリ</span><strong>6</strong></div>
+      <div class="metric"><span>カテゴリ</span><strong>7</strong></div>
       <!-- /GENERATED:METRICS -->
     </div>
   </div>
@@ -47,6 +47,7 @@ format:
       <li class="change-row"><span class="change-badge">llm</span><strong>LLM</strong><span class="change-version"><span class="version-chip">3 件</span></span></li>
       <li class="change-row"><span class="change-badge">mcp</span><strong>MCP / 自動化</strong><span class="change-version"><span class="version-chip">7 件</span></span></li>
       <li class="change-row"><span class="change-badge">verification</span><strong>検証</strong><span class="change-version"><span class="version-chip">2 件</span></span></li>
+      <li class="change-row"><span class="change-badge">tools</span><strong>Colabツール</strong><span class="change-version"><span class="version-chip">2 件</span></span></li>
       <!-- /GENERATED:CATEGORIES -->
     </ul>
   </div>
@@ -411,6 +412,49 @@ format:
       <div class="card-footer"><span class="prompt">$</span> verification/<wbr>lean4_practice.ipynb · 要セットアップ</div>
     </article>
     <!-- /GENERATED:CARDS:verification -->
+  </div>
+</section>
+
+<section class="section" id="tools">
+  <div class="section-header">
+    <h2 class="section-title"><span class="section-number">07</span>Colabツール</h2>
+    <p class="section-desc">音楽記法・CADなどColabで試す創作と設計のツール</p>
+  </div>
+  <div class="grid">
+    <!-- GENERATED:CARDS:tools:START -->
+    <article class="card">
+      <div class="card-header">
+        <h3 class="card-title">ColabでもMusic-abc記法が使えるよ <span class="tag">music</span></h3>
+      </div>
+      <p class="card-body">ABC記法（テキストで書く楽譜）を Colab で描画・保存するスターター。音階・童謡・コードネームの例と、フォームで調を選ぶ自作メロディの雛形つき。</p>
+      <div class="card-metrics">
+        <div><span class="label">Format</span><strong>.ipynb</strong></div>
+        <div><span class="label">Render</span><strong>abcjs</strong></div>
+      </div>
+      <div class="platforms">
+        <a class="platform-link" href="https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/tools/abc_music_colab.ipynb" target="_blank" rel="noopener">colab ↗</a>
+        <a class="platform-link" href="tools/abc_music_colab.html" target="_blank" rel="noopener">read ↗</a>
+        <a class="platform-link" href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/tools/abc_music_colab.ipynb" target="_blank" rel="noopener">github ↗</a>
+      </div>
+      <div class="card-footer"><span class="prompt">$</span> tools/<wbr>abc_music_colab.ipynb · 実行可</div>
+    </article>
+    <article class="card">
+      <div class="card-header">
+        <h3 class="card-title">ColabでもCADができる <span class="tag">cad</span></h3>
+      </div>
+      <p class="card-body">CadQuery でパラメトリックCADを Colab で試すスターター。穴あき板・L字ブラケット・寸法フォームの例と、STEP/STL/SVG書き出しまで。初回はライブラリ導入が必要。</p>
+      <div class="card-metrics">
+        <div><span class="label">Format</span><strong>.ipynb</strong></div>
+        <div><span class="label">Library</span><strong>CadQuery</strong></div>
+      </div>
+      <div class="platforms">
+        <a class="platform-link" href="https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/tools/colab_cad.ipynb" target="_blank" rel="noopener">colab ↗</a>
+        <a class="platform-link" href="tools/colab_cad.html" target="_blank" rel="noopener">read ↗</a>
+        <a class="platform-link" href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/tools/colab_cad.ipynb" target="_blank" rel="noopener">github ↗</a>
+      </div>
+      <div class="card-footer"><span class="prompt">$</span> tools/<wbr>colab_cad.ipynb · 要セットアップ</div>
+    </article>
+    <!-- /GENERATED:CARDS:tools -->
   </div>
 </section>
 
