@@ -146,6 +146,20 @@
       "rendered": true
     },
     {
+      "category": "data",
+      "kind": "notebook",
+      "title": "データ収集スターター（graph-tutorial式・Colab版）",
+      "tag": "starter",
+      "description": "graph-tutorial の収集の仕組みを Colab で再現するスターター。公開JSONの一括取得・全5,828指標カタログ検索・任意指標のオンデマンド取得・複数バッチ収集を、初心者向けのフォーム中心の動線で提供。機械可読メタデータ・スキーマ・関数索引つきで AI への受け渡しにも対応。",
+      "readme_description": "graph-tutorial式データ収集スターター（Colabフォーム中心・全指標検索/オンデマンド取得/バッチ収集/品質チェック/CSV保存）",
+      "format": ".ipynb",
+      "metric_label": "Source",
+      "metric_value": "e-Stat",
+      "status": "実行可",
+      "path": "data/graph_collection_starter.ipynb",
+      "rendered": true
+    },
+    {
       "category": "llm",
       "kind": "notebook",
       "title": "strata_colab_guide",
