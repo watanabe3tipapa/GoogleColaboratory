@@ -9,6 +9,7 @@ format:
 execute:
   echo: true
   warning: false
+  eval: false
 ---
 
 # Quarto Editor PE × Google Colab リファレンス
@@ -593,6 +594,8 @@ Colab 実行版（`setup/quarto_editor_colab_guide.ipynb`）は、正本の `.qm
 quarto convert setup/quarto_editor_colab_reference.qmd
 mv setup/quarto_editor_colab_reference.ipynb setup/quarto_editor_colab_guide.ipynb
 ```
+
+なお、正本 QMD のフロントマターには `execute: eval: false` を指定しています。これにより、サイトのレンダリング時にコードは実行されず、実行結果を文書に焼き込みません（ただし Quarto は `{python}` チャンクの存在で Jupyter エンジンを初期化するため、CI では Jupyter のインストールが必要です）。変換後の `.ipynb` では各セルを Colab 上で手動実行できます。
 
 変換後は、ノートブック先頭に対象パスの「Open in Colab」バッジセルを挿入します（このリポジトリの他のノートブックと同じ形式です）。
 
