@@ -4,6 +4,7 @@ project:
   resources:
     - "mcp/*.html"
     - "mcp/*.css"
+    - "data/getrails_web.html"
   render:
     - "**/*.qmd"
     - "**/*.ipynb"
@@ -11,6 +12,7 @@ project:
     - "!mcp/colab_mcp_cms_guide.ipynb"
     - "!mcp/colab_mcp_marimo_pwa_architecture.ipynb"
     - "!mcp/pwa_colab_connection_guide.ipynb"
+    - "!data/getrails.ipynb"
 
 lang: ja
 

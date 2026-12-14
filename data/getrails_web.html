@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<!--
+  getrails Web UI（静的ページ・単体完結）
+  目的: HeartRails Express API をブラウザから呼び、都道府県→路線→駅（緯度・経度）をコード編集なしで調べる。
+  入力API:
+    GET https://express.heartrails.com/api/json?method=getLines&prefecture=<都道府県名>
+      -> { response: { line: string[] } }
+    GET https://express.heartrails.com/api/json?method=getStations&line=<路線名>
+      -> { response: { station: [{ name, prefecture, line, x(経度), y(緯度), postal, prev, next }] } }
+  出力: 駅テーブル表示 / CSVダウンロード（utf-8-sig）
+  出典: HeartRails Express API（http://express.heartrails.com/）
+  関連: Colab版ノートブック data/getrails.ipynb（コード編集方式の原典）
+-->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>getrails Web UI — 路線と駅を調べる</title>
+<style>
+  :root { color-scheme: light; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+         margin: 0; background: #f4f6f8; color: #1f2a33; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 8px 0 4px; }
+  .lead { color: #4a5a66; margin: 0 0 20px; line-height: 1.7; }
+  .panel { background: #fff; border: 1px solid #d8e0e6; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
+  select, input[type="search"] { width: 100%; padding: 10px; font-size: 1rem; border: 1px solid #b8c6d1; border-radius: 6px; box-sizing: border-box; }
+  button { padding: 10px 18px; font-size: 0.95rem; border: 1px solid #20639b; background: #20639b; color: #fff; border-radius: 6px; cursor: pointer; }
+  button:disabled { background: #9db8cc; border-color: #9db8cc; cursor: not-allowed; }
+  button.sub { background: #fff; color: #20639b; }
+  #status { min-height: 1.5em; margin: 12px 0 0; color: #20639b; }
+  #status.error { color: #b3261e; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid #e3eaef; text-align: left; }
+  th { background: #eef3f7; }
+  td.num { font-variant-numeric: tabular-nums; text-align: right; }
+  .meta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .meta .count { font-weight: 600; }
+  a { color: #20639b; }
+  footer { color: #6b7c88; font-size: 0.85rem; line-height: 1.7; margin-top: 8px; }
+  .empty { color: #6b7c88; padding: 16px 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>getrails Web UI</h1>
+  <p class="lead">
+    都道府県と路線を選ぶと、その路線の駅名・緯度・経度が表示されます。
+    コードを書き換える必要はありません。データは HeartRails Express API からその場で取得します。
+  </p>
+
+  <div class="panel">
+    <div class="controls">
+      <div>
+        <label for="prefecture">都道府県</label>
+        <select id="prefecture" aria-label="都道府県">
+          <option value="">選んでください</option>
+        </select>
+      </div>
+      <div>
+        <label for="line">路線</label>
+        <select id="line" aria-label="路線" disabled>
+          <option value="">先に都道府県を選んでください</option>
+        </select>
+      </div>
+      <div>
+        <label for="filter">駅名で絞り込み</label>
+        <input type="search" id="filter" placeholder="駅名の一部を入力" disabled>
+      </div>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="panel">
+    <div class="meta">
+      <span class="count" id="count">駅はまだ表示されていません</span>
+      <span>
+        <button id="csv" class="sub" disabled>CSVをダウンロード</button>
+        <a href="https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/data/getrails.ipynb" target="_blank" rel="noopener">
+          <button type="button" class="sub">Colab版ノートブックを開く</button>
+        </a>
+      </span>
+    </div>
+    <div id="tablewrap"><p class="empty">都道府県と路線を選ぶと、駅一覧がここに表示されます。</p></div>
+  </div>
+
+  <footer>
+    出典：<a href="http://express.heartrails.com/" target="_blank" rel="noopener">HeartRails Express API</a>（路線・駅・緯度経度データ）<br>
+    Colab版（コードを書き換えて調べる方式）：<a href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/data/getrails.ipynb" target="_blank" rel="noopener">getrails ノートブック</a> /
+    リポジトリ：<a href="https://github.com/watanabe3tipapa/GoogleColaboratory" target="_blank" rel="noopener">GoogleColaboratory</a>
+  </footer>
+</div>
+
+<script>
+"use strict";
+const API = "https://express.heartrails.com/api/json";
+const PREFECTURES = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+
+const prefSel = document.getElementById("prefecture");
+const lineSel = document.getElementById("line");
+const filterInput = document.getElementById("filter");
+const statusEl = document.getElementById("status");
+const countEl = document.getElementById("count");
+const tablewrap = document.getElementById("tablewrap");
+const csvBtn = document.getElementById("csv");
+
+let stations = []; // {name, line, prefecture, x, y, postal, prev, next}
+
+function setStatus(message, isError) {
+  statusEl.textContent = message || "";
+  statusEl.className = isError ? "error" : "";
+}
+
+async function fetchJson(params) {
+  const url = API + "?" + new URLSearchParams(params).toString();
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error("APIの応答がエラーでした（HTTP " + resp.status + "）");
+  const data = await resp.json();
+  if (data.response && data.response.error) {
+    throw new Error("APIエラー: " + JSON.stringify(data.response.error));
+  }
+  return data;
+}
+
+async function loadLines(prefecture) {
+  setStatus("路線一覧を取得しています…");
+  lineSel.innerHTML = "";
+  lineSel.disabled = true;
+  const data = await fetchJson({ method: "getLines", prefecture: prefecture });
+  const lines = (data.response && data.response.line) || [];
+  if (!lines.length) {
+    lineSel.innerHTML = '<option value="">路線が見つかりませんでした</option>';
+    setStatus("この都道府県の路線は見つかりませんでした。", true);
+    return;
+  }
+  for (const name of lines) {
+    const opt = document.createElement("option");
+    opt.value = name;
+    opt.textContent = name;
+    lineSel.appendChild(opt);
+  }
+  lineSel.disabled = false;
+  setStatus(lines.length + "路線が見つかりました。路線を選んでください。");
+  loadStations(lineSel.value);
+}
+
+async function loadStations(line) {
+  setStatus("駅情報を取得しています…");
+  const data = await fetchJson({ method: "getStations", line: line });
+  stations = (data.response && data.response.station) || [];
+  filterInput.disabled = !stations.length;
+  csvBtn.disabled = !stations.length;
+  renderTable();
+  setStatus(stations.length ? "" : "駅情報が見つかりませんでした。");
+}
+
+function filteredStations() {
+  const q = filterInput.value.trim();
+  if (!q) return stations;
+  return stations.filter(s => s.name.includes(q) || (s.prev || "").includes(q) || (s.next || "").includes(q));
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function renderTable() {
+  const rows = filteredStations();
+  countEl.textContent = stations.length
+    ? rows.length + "駅（全" + stations.length + "駅" + (rows.length !== stations.length ? "から絞り込み中" : "") + "）"
+    : "駅はまだ表示されていません";
+  if (!stations.length) {
+    tablewrap.innerHTML = '<p class="empty">路線を選ぶと駅一覧がここに表示されます。</p>';
+    return;
+  }
+  if (!rows.length) {
+    tablewrap.innerHTML = '<p class="empty">絞り込みに一致する駅はありません。</p>';
+    return;
+  }
+  let html = "<table><thead><tr><th>駅名</th><th>緯度</th><th>経度</th><th>前駅</th><th>次駅</th></tr></thead><tbody>";
+  for (const s of rows) {
+    html += "<tr><td>" + esc(s.name) + "</td>"
+      + '<td class="num">' + esc(s.y) + "</td>"
+      + '<td class="num">' + esc(s.x) + "</td>"
+      + "<td>" + esc(s.prev || "-") + "</td>"
+      + "<td>" + esc(s.next || "-") + "</td></tr>";
+  }
+  tablewrap.innerHTML = html + "</tbody></table>";
+}
+
+function downloadCsv() {
+  const rows = filteredStations();
+  const header = ["station_name", "lat_y", "lon_x", "line", "prefecture", "prev", "next", "postal"];
+  const lines = [header.join(",")];
+  for (const s of rows) {
+    lines.push([s.name, s.y, s.x, s.line, s.prefecture, s.prev || "", s.next || "", s.postal || ""]
+      .map(v => '"' + String(v ?? "").replace(/"/g, '""') + '"').join(","));
+  }
+  // Excelで日本語が文字化けしないようBOM付きで保存
+  const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  const lineName = lineSel.value || "stations";
+  a.href = URL.createObjectURL(blob);
+  a.download = "stations_" + lineName + ".csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+for (const p of PREFECTURES) {
+  const opt = document.createElement("option");
+  opt.value = p;
+  opt.textContent = p;
+  prefSel.appendChild(opt);
+}
+
+prefSel.addEventListener("change", async () => {
+  stations = [];
+  renderTable();
+  filterInput.value = "";
+  filterInput.disabled = true;
+  csvBtn.disabled = true;
+  if (!prefSel.value) {
+    lineSel.innerHTML = '<option value="">先に都道府県を選んでください</option>';
+    lineSel.disabled = true;
+    setStatus("");
+    return;
+  }
+  try {
+    await loadLines(prefSel.value);
+  } catch (e) {
+    setStatus("取得に失敗しました：" + e.message + "（通信環境を確認して選び直してください）", true);
+  }
+});
+
+lineSel.addEventListener("change", async () => {
+  if (!lineSel.value) return;
+  try {
+    await loadStations(lineSel.value);
+  } catch (e) {
+    setStatus("取得に失敗しました：" + e.message + "（通信環境を確認して選び直してください）", true);
+  }
+});
+
+filterInput.addEventListener("input", renderTable);
+csvBtn.addEventListener("click", downloadCsv);
+
+// 初期状態として東京都→山手線を読み込む（開いたらすぐ使えるように）
+(async () => {
+  prefSel.value = "東京都";
+  try {
+    await loadLines("東京都");
+    lineSel.value = "JR山手線";
+    await loadStations("JR山手線");
+  } catch (e) {
+    setStatus("初期表示の取得に失敗しました。都道府県を選んでください。", true);
+  }
+})();
+</script>
+</body>
+</html>

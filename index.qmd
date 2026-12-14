@@ -15,7 +15,7 @@ format:
   <div class="hero-meta">
     <!-- GENERATED:HERO:START -->
     <span class="meta-pill"><span class="dot"></span>公開中: <strong>18</strong> ノートブック</span>
-    <span class="meta-pill"><strong>3</strong> ガイド</span>
+    <span class="meta-pill"><strong>4</strong> ガイド</span>
     <span class="meta-pill"><strong>6</strong> カテゴリ</span>
     <span class="meta-pill">Quarto + GitHub Pages</span>
     <!-- /GENERATED:HERO -->
@@ -32,7 +32,7 @@ format:
     <div class="update-metrics">
       <!-- GENERATED:METRICS:START -->
       <div class="metric"><span>収録</span><strong>18</strong></div>
-      <div class="metric"><span>ガイド</span><strong>3</strong></div>
+      <div class="metric"><span>ガイド</span><strong>4</strong></div>
       <div class="metric"><span>カテゴリ</span><strong>6</strong></div>
       <!-- /GENERATED:METRICS -->
     </div>
@@ -43,7 +43,7 @@ format:
       <!-- GENERATED:CATEGORIES:START -->
       <li class="change-row"><span class="change-badge">setup</span><strong>Colab の準備</strong><span class="change-version"><span class="version-chip">3 件</span></span></li>
       <li class="change-row"><span class="change-badge">network</span><strong>ネットワーク</strong><span class="change-version"><span class="version-chip">3 件</span></span></li>
-      <li class="change-row"><span class="change-badge">data</span><strong>データ処理</strong><span class="change-version"><span class="version-chip">3 件</span></span></li>
+      <li class="change-row"><span class="change-badge">data</span><strong>データ処理</strong><span class="change-version"><span class="version-chip">4 件</span></span></li>
       <li class="change-row"><span class="change-badge">llm</span><strong>LLM</strong><span class="change-version"><span class="version-chip">3 件</span></span></li>
       <li class="change-row"><span class="change-badge">mcp</span><strong>MCP / 自動化</strong><span class="change-version"><span class="version-chip">7 件</span></span></li>
       <li class="change-row"><span class="change-badge">verification</span><strong>検証</strong><span class="change-version"><span class="version-chip">2 件</span></span></li>
@@ -130,7 +130,7 @@ format:
       <div class="card-header">
         <h3 class="card-title">telnets_2023_09_07 <span class="tag">simple</span></h3>
       </div>
-      <p class="card-body">インターネット公告のサンプル。シンプル版。</p>
+      <p class="card-body">インターネット公告のサンプル。シンプル版（openssl s_client で TELNETS に接続）。2026-12-14 に接続先（koukoku.shadan.open.ad.jp:992）の DNS/TCP/TLS 接続とサーバーバナー送信までを確認。掲示板画面の応答は自動プローブでは未確認のため要確認。</p>
       <div class="card-metrics">
         <div><span class="label">Format</span><strong>.ipynb</strong></div>
         <div><span class="label">Type</span><strong>公告</strong></div>
@@ -146,7 +146,7 @@ format:
       <div class="card-header">
         <h3 class="card-title">telnets_2023−09_07_<wbr>chat_by_Go <span class="tag">chat</span></h3>
       </div>
-      <p class="card-body">インターネット公告のサンプル。チャット版。</p>
+      <p class="card-body">インターネット公告のサンプル。チャット版（Go クライアント）。2026-12-14 に接続先（koukoku.shadan.open.ad.jp:992）の DNS/TCP/TLS 接続とサーバーバナー送信までを確認。掲示板画面の応答は自動プローブでは未確認のため要確認。</p>
       <div class="card-metrics">
         <div><span class="label">Format</span><strong>.ipynb</strong></div>
         <div><span class="label">Type</span><strong>公告</strong></div>
@@ -162,7 +162,7 @@ format:
       <div class="card-header">
         <h3 class="card-title">telnets_2023−09_07_<wbr>notalk_by_Go <span class="tag">no-talk</span></h3>
       </div>
-      <p class="card-body">インターネット公告のサンプル。発話なし版。</p>
+      <p class="card-body">インターネット公告のサンプル。発話なし版（Go クライアント）。2026-12-14 に接続先（koukoku.shadan.open.ad.jp:992）の DNS/TCP/TLS 接続とサーバーバナー送信までを確認。掲示板画面の応答は自動プローブでは未確認のため要確認。</p>
       <div class="card-metrics">
         <div><span class="label">Format</span><strong>.ipynb</strong></div>
         <div><span class="label">Type</span><strong>公告</strong></div>
@@ -187,19 +187,19 @@ format:
     <!-- GENERATED:CARDS:data:START -->
     <article class="card">
       <div class="card-header">
-        <h3 class="card-title">getrails <span class="tag">data</span></h3>
+        <h3 class="card-title">getrails（Web UI） <span class="tag">web-ui</span></h3>
       </div>
-      <p class="card-body">各都道府県の鉄道路線を探査し、路線の駅名と駅の緯度・経度情報を取得します。</p>
+      <p class="card-body">各都道府県の鉄道路線を探査し、路線の駅名と駅の緯度・経度情報を取得します。Web版UIではブラウザ上で選ぶだけで調べられ、Colab版ノートブック（コード編集方式）も併録しています。</p>
       <div class="card-metrics">
-        <div><span class="label">Format</span><strong>.ipynb</strong></div>
+        <div><span class="label">Format</span><strong>HTML + .ipynb</strong></div>
         <div><span class="label">Output</span><strong>駅データ</strong></div>
       </div>
       <div class="platforms">
         <a class="platform-link" href="https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/data/getrails.ipynb" target="_blank" rel="noopener">colab ↗</a>
-        <a class="platform-link" href="data/getrails.html" target="_blank" rel="noopener">read ↗</a>
-        <a class="platform-link" href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/data/getrails.ipynb" target="_blank" rel="noopener">github ↗</a>
+        <a class="platform-link" href="data/getrails_web.html" target="_blank" rel="noopener">read ↗</a>
+        <a class="platform-link" href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/data/getrails_web.html" target="_blank" rel="noopener">github ↗</a>
       </div>
-      <div class="card-footer"><span class="prompt">$</span> data/<wbr>getrails.ipynb · 実行可</div>
+      <div class="card-footer"><span class="prompt">$</span> data/<wbr>getrails_web.html · 実行可</div>
     </article>
     <article class="card">
       <div class="card-header">
