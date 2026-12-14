@@ -11,7 +11,7 @@ format:
 <header class="hero">
   <div class="hero-eyebrow">ls -la ./notebooks</div>
   <h1 class="hero-title">Google Colab<br>Archives</h1>
-  <p class="hero-lead">ワークショップや実験で使った Google Colab ノートブックと技術ガイドを、カテゴリー別に陳列したアーカイブです。気になるノートブックは、そのまま Colab で開いて実行できます（各カードには状態ラベルも併記しています）。</p>
+  <p class="hero-lead">ワークショップや実験で使った Google Colab ノートブックと技術ガイドを、カテゴリー別に陳列したアーカイブです。気になるノートブックは、そのまま Colab で開いて実行できます（各カードには状態ラベルも併記しています）。新着として、graph-tutorial 式のデータ収集スターターと、Quarto Editor PE から Colab を使うためのリファレンスを追加しました。</p>
   <div class="hero-meta">
     <!-- GENERATED:HERO:START -->
     <span class="meta-pill"><span class="dot"></span>公開中: <strong>18</strong> ノートブック</span>
@@ -49,6 +49,14 @@ format:
       <li class="change-row"><span class="change-badge">verification</span><strong>検証</strong><span class="change-version"><span class="version-chip">2 件</span></span></li>
       <!-- /GENERATED:CATEGORIES -->
     </ul>
+  </div>
+  <div class="change-area">
+    <h3>注目のコンテンツ</h3>
+    <ul class="change-list">
+      <li class="change-row"><span class="change-badge">new</span><strong>データ収集スターター（graph-tutorial式・Colab版）</strong><span class="change-version"><a class="platform-link" href="data/graph_collection_starter.html" target="_blank" rel="noopener">read ↗</a></span></li>
+      <li class="change-row"><span class="change-badge">new</span><strong>Quarto Editor PE × Colab リファレンス</strong><span class="change-version"><a class="platform-link" href="setup/quarto_editor_colab_reference.html" target="_blank" rel="noopener">read ↗</a></span></li>
+    </ul>
+    <p class="panel-copy">「データはみんなの材料。味付けの方法を知らないだけ」——公開データの収集からCSV保存までを、Colab のフォーム中心の動線で試せるスターターと、Editor PE から Colab を使う2つの動線をまとめたリファレンスです。</p>
   </div>
 </section>
 
