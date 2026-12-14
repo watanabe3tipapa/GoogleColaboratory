@@ -390,6 +390,21 @@
       "rendered": false
     },
     {
+      "category": "tools",
+      "kind": "guide",
+      "title": "クロニクル製造機",
+      "tag": "chronicle",
+      "description": "西暦年（通年／上半期／下半期）を指定してその年の出来事の年表を自動生成するツール。日本語Wikipediaの「できごと」節を土台に、NYT Archive API（無料キー任意）の見出し取得とBBC・共同通信の検索窓口リンクを束ねて年表Markdownを書き出します。",
+      "readme_description": "年の出来事の年表を自動生成（Wikipedia＋NYT任意連携）",
+      "format": "HTML + .ipynb",
+      "metric_label": "Sources",
+      "metric_value": "Wiki + NYT",
+      "status": "実行可",
+      "path": "tools/chronicle_web.html",
+      "notebook_path": "tools/chronicle_colab.ipynb",
+      "rendered": false
+    },
+    {
       "category": "nobel",
       "kind": "guide",
       "title": "硤合不斉自己触媒反応（Soai反応）",

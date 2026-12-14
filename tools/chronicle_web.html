@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<!--
+  クロニクル製造機 Web UI（静的ページ・単体完結）
+  目的: 西暦年（通年/上半期/下半期）を指定し、その年の出来事の年表を自動生成する。
+  ソース:
+    主軸  日本語Wikipedia各年ページ「できごと」節（API取得・キー不要 / 出典 CC BY-SA）
+    任意  NYタイムズ Archive API（利用者自身の無料キーを入力した場合のみ。メモリ内でのみ使用）
+    リンク BBC公式検索 / 共同通信公式サイト（直接取得ではなく検索窓口へのリンク）
+  関連: Colab版ノートブック tools/chronicle_colab.ipynb
+-->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>クロニクル製造機 Web UI</title>
+<style>
+  :root { color-scheme: light; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+         margin: 0; background: #f4f6f8; color: #1f2a33; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 8px 0 4px; }
+  h2 { font-size: 1.15rem; margin: 4px 0 12px; }
+  h3 { font-size: 1.02rem; margin: 18px 0 8px; }
+  .lead { color: #4a5a66; margin: 0 0 20px; line-height: 1.7; }
+  .panel { background: #fff; border: 1px solid #d8e0e6; border-radius: 8px; padding: 18px; margin-bottom: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
+  input[type="number"], input[type="password"], select { width: 100%; padding: 10px; font-size: 1rem; border: 1px solid #b8c6d1; border-radius: 6px; box-sizing: border-box; }
+  button { padding: 11px 20px; font-size: 1rem; border: 1px solid #20639b; background: #20639b; color: #fff; border-radius: 8px; cursor: pointer; }
+  button.sub { background: #fff; color: #20639b; }
+  button:disabled { background: #9db8cc; border-color: #9db8cc; cursor: not-allowed; }
+  #status { min-height: 1.5em; margin: 10px 0 0; color: #20639b; }
+  #status.error { color: #b3261e; }
+  .event-list { margin: 0 0 6px 1.2em; padding: 0; line-height: 1.75; }
+  .event-list li { margin-bottom: 2px; }
+  .src-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .src-card { border: 1px solid #d8e0e6; border-radius: 8px; padding: 12px 14px; }
+  .src-card .t { font-weight: 700; display: block; margin-bottom: 4px; }
+  .src-card p { margin: 0; color: #4a5a66; font-size: 0.9rem; line-height: 1.6; }
+  a { color: #20639b; }
+  footer { color: #6b7c88; font-size: 0.85rem; line-height: 1.8; margin-top: 8px; }
+  .hint { color: #6b7c88; font-size: 0.9rem; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>クロニクル製造機</h1>
+  <p class="lead">
+    西暦年と期間（通年／上半期／下半期）を選ぶと、その年に起きた出来事の年表が自動で組み上がります。
+    土台は日本語Wikipediaの各年ページの「できごと」節です。NYTの見出しも、無料キーを入れれば一緒に取得できます。
+  </p>
+
+  <div class="panel">
+    <div class="grid">
+      <div>
+        <label for="year">西暦年</label>
+        <input type="number" id="year" min="1900" max="2026" step="1" value="2024">
+      </div>
+      <div>
+        <label for="period">期間</label>
+        <select id="period">
+          <option value="full" selected>通年</option>
+          <option value="h1">上半期（1〜6月）</option>
+          <option value="h2">下半期（7〜12月）</option>
+        </select>
+      </div>
+      <div>
+        <label for="nytKey">NYT APIキー（任意・メモリ内のみ）</label>
+        <input type="password" id="nytKey" placeholder="空欄ならNYT連携はスキップ" autocomplete="off">
+      </div>
+    </div>
+    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:16px">
+      <button id="generateBtn" type="button">年表を製造する</button>
+      <button id="downloadBtn" type="button" class="sub" disabled>年表をダウンロード（.md）</button>
+      <a href="https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/tools/chronicle_colab.ipynb" target="_blank" rel="noopener">
+        <button type="button" class="sub">Colab版ノートブックを開く</button>
+      </a>
+    </div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <p class="hint">
+      NYTのキーは <a href="https://developer.nytimes.com" target="_blank" rel="noopener">developer.nytimes.com</a> で無料登録できます。
+      入力したキーはこのページのメモリ内でのみ使われ、保存・送信先はNYTのAPIだけです。
+    </p>
+  </div>
+
+  <div class="panel" id="resultPanel" style="display:none">
+    <h2 id="resultTitle"></h2>
+    <div id="chronicleOut"></div>
+    <h3>NYタイムズの見出し（取得した場合）</h3>
+    <div id="nytOut"><p class="hint">NYTキーが無いため未取得です（Wikipedia年表のみで年表は完成しています）。</p></div>
+  </div>
+
+  <div class="panel">
+    <h2>同じ年を他の出典で見る</h2>
+    <div class="src-cards">
+      <div class="src-card">
+        <span class="t">BBC News 検索</span>
+        <p>その年のBBCの報道を公式サイトで検索します。<br><a id="bbcLink" href="https://www.bbc.co.uk/search?q=2024" target="_blank" rel="noopener">BBCで「2024年」を検索</a></p>
+      </div>
+      <div class="src-card">
+        <span class="t">共同通信 公式サイト</span>
+        <p>過去記事の一括取得APIは無いため、公式サイトで検索するための入口です。<br><a href="https://www.kyodonews.jp/" target="_blank" rel="noopener">共同通信 公式サイトへ</a></p>
+      </div>
+      <div class="src-card">
+        <span class="t">日本語Wikipedia（その年）</span>
+        <p>年表の土台になったページそのものです。<br><a id="wikiLink" href="https://ja.wikipedia.org/wiki/2024%E5%B9%B4" target="_blank" rel="noopener">Wikipedia「2024年」へ</a></p>
+      </div>
+    </div>
+    <p class="hint" style="margin-top:12px">
+      「網羅」は出典ごとに意味が異なります。Wikipediaはその年に起きたことの一覧、新聞の見出しはその時期に報じられたことの記録です。両者を見比べると、出来事の受け止め方の違いも楽しめます。
+    </p>
+  </div>
+
+  <footer>
+    出典：日本語Wikipedia（CC BY-SA）／NYタイムズ Archive API（取得分のみ）／BBC・共同通信は公式サイトへのリンクのみ。<br>
+    Colab版ノートブック：<a href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/tools/chronicle_colab.ipynb" target="_blank" rel="noopener">chronicle_colab.ipynb</a>（年表ファイルの保存・ダウンロードつき）
+  </footer>
+</div>
+
+<script>
+"use strict";
+// ==== CHRONICLE-CORE-START（DOMに依存しない純粋関数。ノードでも検証可能）====
+function cleanWikiText(text) {
+  return String(text || "")
+    .replace(/\{\{.*?\}\}/g, "")
+    .replace(/\[\[(?:[^\]|]+\|)?([^\]]+)\]\]/g, "$1")
+    .replace(/'''/g, "")
+    .replace(/''/g, "")
+    .replace(/<[^>]+>/g, "")
+    .trim();
+}
+
+function parseWikiEvents(wikitext, allowedMonths) {
+  const sectionMatch = /^==\s*できごと\s*==\s*$/m.exec(wikitext) || /^==\s*出来事\s*==\s*$/m.exec(wikitext);
+  if (!sectionMatch) return null;
+  let section = wikitext.slice(sectionMatch.index + sectionMatch[0].length);
+  const next = /^==\s/m.exec(section);
+  if (next) section = section.slice(0, next.index);
+
+  const events = [];
+  let currentMonth = null;
+  for (const line of section.split("\n")) {
+    const mh = /^===\s*(\d{1,2})月\s*===/.exec(line);
+    if (mh) { currentMonth = Number(mh[1]); continue; }
+    if (line.startsWith("*") && !line.startsWith("**")) {
+      const text = cleanWikiText(line.replace(/^\*+/, "").trim());
+      if (!text) continue;
+      if (allowedMonths && currentMonth !== null && !allowedMonths.includes(currentMonth)) continue;
+      events.push({ month: currentMonth, event: text });
+    }
+  }
+  return events;
+}
+
+function periodMonths(period) {
+  if (period === "h1") return [1, 2, 3, 4, 5, 6];
+  if (period === "h2") return [7, 8, 9, 10, 11, 12];
+  return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+}
+
+function buildChronicleMarkdown(year, periodLabel, wikiEvents, nytArticles) {
+  const lines = ["# クロニクル：" + year + "年（" + periodLabel + "）", ""];
+  lines.push("## 出来事（日本語Wikipedia「できごと」節より）");
+  lines.push("");
+  let currentMonth = null;
+  for (const e of wikiEvents) {
+    if (e.month !== null && e.month !== currentMonth) {
+      currentMonth = e.month;
+      lines.push("### " + currentMonth + "月");
+      lines.push("");
+    }
+    lines.push("- " + e.event);
+  }
+  if (nytArticles && nytArticles.length) {
+    lines.push("");
+    lines.push("## NYタイムズの見出し（Archive APIより抜粋）");
+    lines.push("");
+    for (const a of nytArticles) {
+      lines.push("- " + a.date + " [" + a.headline + "](" + a.url + ")");
+    }
+  }
+  lines.push("");
+  lines.push("## 同じ年を他の出典で見る");
+  lines.push("");
+  lines.push("- BBC News 検索: https://www.bbc.co.uk/search?q=" + year);
+  lines.push("- 共同通信 公式サイト: https://www.kyodonews.jp/");
+  lines.push("- 日本語Wikipedia: https://ja.wikipedia.org/wiki/" + year + "年");
+  lines.push("");
+  lines.push("出典：日本語Wikipedia（CC BY-SA）／NYタイムズ Archive API（取得分のみ）／各社公式サイトへのリンク");
+  return lines.join("\n");
+}
+// ==== CHRONICLE-CORE-END ====
+
+const $ = (id) => document.getElementById(id);
+const els = {
+  year: $("year"), period: $("period"), nytKey: $("nytKey"),
+  generateBtn: $("generateBtn"), downloadBtn: $("downloadBtn"), status: $("status"),
+  resultPanel: $("resultPanel"), resultTitle: $("resultTitle"),
+  chronicleOut: $("chronicleOut"), nytOut: $("nytOut"),
+  bbcLink: $("bbcLink"), wikiLink: $("wikiLink"),
+};
+
+let lastChronicleText = "";
+let lastWikiEvents = [];
+let lastNytArticles = [];
+
+function setStatus(message, isError) {
+  els.status.textContent = message || "";
+  els.status.className = isError ? "error" : "";
+}
+
+function periodLabel(period) {
+  return period === "h1" ? "上半期" : period === "h2" ? "下半期" : "通年";
+}
+
+function syncSourceLinks() {
+  const year = els.year.value.trim() || "2024";
+  els.bbcLink.href = "https://www.bbc.co.uk/search?q=" + encodeURIComponent(year);
+  els.bbcLink.textContent = "BBCで「" + year + "年」を検索";
+  els.wikiLink.href = "https://ja.wikipedia.org/wiki/" + encodeURIComponent(year + "年");
+  els.wikiLink.textContent = "Wikipedia「" + year + "年」へ";
+}
+
+async function fetchWikiEvents(year, months) {
+  const params = new URLSearchParams({
+    action: "parse",
+    page: year + "年",
+    prop: "wikitext",
+    format: "json",
+    formatversion: "2",
+  });
+  const resp = await fetch("https://ja.wikipedia.org/w/api.php?" + params.toString());
+  if (!resp.ok) throw new Error("Wikipediaの取得に失敗しました（HTTP " + resp.status + "）");
+  const data = await resp.json();
+  const wikitext = data && data.parse && data.parse.wikitext;
+  if (!wikitext) throw new Error("Wikipediaのページを取得できませんでした（年を確認してください）");
+  const events = parseWikiEvents(wikitext, months);
+  if (events === null) throw new Error("「できごと」節が見つかりませんでした（年の表記を確認してください）");
+  return events;
+}
+
+async function fetchNytHeadlines(year, months, apiKey) {
+  const articles = [];
+  for (const month of months) {
+    const url = "https://api.nytimes.com/svc/archive/v1/" + year + "/" + month + ".json?api-key=" + encodeURIComponent(apiKey);
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error("NYT APIエラー（HTTP " + resp.status + "）。キーが正しいか確認してください。");
+    const data = await resp.json();
+    const docs = (data.response && data.response.docs) || [];
+    for (const doc of docs.slice(0, 15)) {
+      articles.push({
+        date: String(doc.pub_date || "").slice(0, 10),
+        headline: (doc.headline && doc.headline.main) || "",
+        url: doc.web_url || "",
+      });
+    }
+  }
+  return articles;
+}
+
+function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function renderChronicle(year, label, wikiEvents, nytArticles) {
+  els.resultTitle.textContent = "クロニクル：" + year + "年（" + label + "）";
+  let html = "";
+  let currentMonth = null;
+  let buffer = [];
+  const flush = () => {
+    if (!buffer.length) return;
+    html += "<ul class=\"event-list\">" + buffer.map((e) => "<li>" + escapeHtml(e) + "</li>").join("") + "</ul>";
+    buffer = [];
+  };
+  for (const e of wikiEvents) {
+    if (e.month !== currentMonth) {
+      flush();
+      currentMonth = e.month;
+      html += "<h3>" + (currentMonth === null ? "月不明" : currentMonth + "月") + "</h3>";
+    }
+    buffer.push(e.event);
+  }
+  flush();
+  if (!wikiEvents.length) html = '<p class="hint">この期間の出来事は見つかりませんでした。年を変えてお試しください。</p>';
+  els.chronicleOut.innerHTML = html;
+
+  if (nytArticles && nytArticles.length) {
+    els.nytOut.innerHTML = "<ul class=\"event-list\">" + nytArticles.slice(0, 60).map((a) =>
+      "<li>" + escapeHtml(a.date) + " <a href=\"" + escapeHtml(a.url) + "\" target=\"_blank\" rel=\"noopener\">" +
+      escapeHtml(a.headline) + "</a></li>").join("") + "</ul>" +
+      (nytArticles.length > 60 ? '<p class="hint">…ほか ' + (nytArticles.length - 60) + " 件（ダウンロードした年表ファイルに全件含みます）</p>" : "");
+  } else {
+    els.nytOut.innerHTML = '<p class="hint">NYTキーが無いため未取得です（Wikipedia年表のみで年表は完成しています）。</p>';
+  }
+  els.resultPanel.style.display = "";
+}
+
+els.generateBtn.addEventListener("click", async () => {
+  const year = els.year.value.trim();
+  if (!/^\d{4}$/.test(year)) {
+    setStatus("西暦年は4桁の数字で入力してください（例：2024）。", true);
+    return;
+  }
+  const period = els.period.value;
+  const label = periodLabel(period);
+  const months = periodMonths(period);
+  els.generateBtn.disabled = true;
+  setStatus("年表を製造しています…（Wikipedia" + (els.nytKey.value.trim() ? "＋NYT" : "") + "を取得中）");
+  try {
+    lastWikiEvents = await fetchWikiEvents(year, months);
+    lastNytArticles = [];
+    const key = els.nytKey.value.trim();
+    if (key) {
+      try {
+        lastNytArticles = await fetchNytHeadlines(year, months, key);
+      } catch (e) {
+        setStatus("Wikipedia年表は完成しましたが、NYTの取得に失敗しました：" + e.message, true);
+      }
+    }
+    lastChronicleText = buildChronicleMarkdown(year, label, lastWikiEvents, lastNytArticles);
+    renderChronicle(year, label, lastWikiEvents, lastNytArticles);
+    els.downloadBtn.disabled = false;
+    if (!els.status.className.includes("error")) {
+      setStatus(year + "年 " + label + "：" + lastWikiEvents.length + "件の出来事で年表を製造しました。");
+    }
+    syncSourceLinks();
+  } catch (e) {
+    setStatus("製造に失敗しました：" + e.message, true);
+  } finally {
+    els.generateBtn.disabled = false;
+  }
+});
+
+els.downloadBtn.addEventListener("click", () => {
+  if (!lastChronicleText) return;
+  const year = els.year.value.trim() || "year";
+  const slug = els.period.value === "h1" ? "h1" : els.period.value === "h2" ? "h2" : "full";
+  const blob = new Blob([lastChronicleText], { type: "text/markdown;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "chronicle_" + year + "_" + slug + ".md";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  setStatus("年表ファイルをダウンロードしました。");
+});
+
+els.year.addEventListener("input", syncSourceLinks);
+els.year.addEventListener("change", syncSourceLinks);
+syncSourceLinks();
+</script>
+</body>
+</html>

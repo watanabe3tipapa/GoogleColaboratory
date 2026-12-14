@@ -11,6 +11,7 @@ project:
     - "tools/sdr_web.html"
     - "tools/intro_quiz_web.html"
     - "tools/biorhythm_web.html"
+    - "tools/chronicle_web.html"
     - "nobel/soai_web.html"
   render:
     - "**/*.qmd"
@@ -26,6 +27,7 @@ project:
     - "!tools/sdr_colab.ipynb"
     - "!tools/intro_quiz_colab.ipynb"
     - "!tools/biorhythm_colab.ipynb"
+    - "!tools/chronicle_colab.ipynb"
     - "!nobel/soai_colab.ipynb"
 
 lang: ja

@@ -14,8 +14,8 @@ format:
   <p class="hero-lead">ワークショップや実験で使った Google Colab ノートブックと技術ガイドを、カテゴリー別に陳列したアーカイブです。気になるノートブックは、そのまま Colab で開いて実行できます（各カードには状態ラベルも併記しています）。新着として、graph-tutorial 式のデータ収集スターターと、Quarto Editor PE から Colab を使うためのリファレンスを追加しました。</p>
   <div class="hero-meta">
     <!-- GENERATED:HERO:START -->
-    <span class="meta-pill"><span class="dot"></span>公開中: <strong>25</strong> ノートブック</span>
-    <span class="meta-pill"><strong>11</strong> ガイド</span>
+    <span class="meta-pill"><span class="dot"></span>公開中: <strong>26</strong> ノートブック</span>
+    <span class="meta-pill"><strong>12</strong> ガイド</span>
     <span class="meta-pill"><strong>8</strong> カテゴリ</span>
     <span class="meta-pill">Quarto + GitHub Pages</span>
     <!-- /GENERATED:HERO -->
@@ -31,8 +31,8 @@ format:
     </div>
     <div class="update-metrics">
       <!-- GENERATED:METRICS:START -->
-      <div class="metric"><span>収録</span><strong>25</strong></div>
-      <div class="metric"><span>ガイド</span><strong>11</strong></div>
+      <div class="metric"><span>収録</span><strong>26</strong></div>
+      <div class="metric"><span>ガイド</span><strong>12</strong></div>
       <div class="metric"><span>カテゴリ</span><strong>8</strong></div>
       <!-- /GENERATED:METRICS -->
     </div>
@@ -47,7 +47,7 @@ format:
       <li class="change-row"><span class="change-badge">llm</span><strong>LLM</strong><span class="change-version"><span class="version-chip">3 件</span></span></li>
       <li class="change-row"><span class="change-badge">mcp</span><strong>MCP / 自動化</strong><span class="change-version"><span class="version-chip">7 件</span></span></li>
       <li class="change-row"><span class="change-badge">verification</span><strong>検証</strong><span class="change-version"><span class="version-chip">2 件</span></span></li>
-      <li class="change-row"><span class="change-badge">tools</span><strong>Colabツール</strong><span class="change-version"><span class="version-chip">12 件</span></span></li>
+      <li class="change-row"><span class="change-badge">tools</span><strong>Colabツール</strong><span class="change-version"><span class="version-chip">14 件</span></span></li>
       <li class="change-row"><span class="change-badge">nobel</span><strong>ノーベル賞</strong><span class="change-version"><span class="version-chip">2 件</span></span></li>
       <!-- /GENERATED:CATEGORIES -->
     </ul>
@@ -518,6 +518,22 @@ format:
         <a class="platform-link" href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/tools/biorhythm_web.html" target="_blank" rel="noopener">github ↗</a>
       </div>
       <div class="card-footer"><span class="prompt">$</span> tools/<wbr>biorhythm_web.html · 実行可</div>
+    </article>
+    <article class="card">
+      <div class="card-header">
+        <h3 class="card-title">クロニクル製造機 <span class="tag">chronicle</span></h3>
+      </div>
+      <p class="card-body">西暦年（通年／上半期／下半期）を指定してその年の出来事の年表を自動生成するツール。日本語Wikipediaの「できごと」節を土台に、NYT Archive API（無料キー任意）の見出し取得とBBC・共同通信の検索窓口リンクを束ねて年表Markdownを書き出します。</p>
+      <div class="card-metrics">
+        <div><span class="label">Format</span><strong>HTML + .ipynb</strong></div>
+        <div><span class="label">Sources</span><strong>Wiki + NYT</strong></div>
+      </div>
+      <div class="platforms">
+        <a class="platform-link" href="https://colab.research.google.com/github/watanabe3tipapa/GoogleColaboratory/blob/main/tools/chronicle_colab.ipynb" target="_blank" rel="noopener">colab ↗</a>
+        <a class="platform-link" href="tools/chronicle_web.html" target="_blank" rel="noopener">read ↗</a>
+        <a class="platform-link" href="https://github.com/watanabe3tipapa/GoogleColaboratory/blob/main/tools/chronicle_web.html" target="_blank" rel="noopener">github ↗</a>
+      </div>
+      <div class="card-footer"><span class="prompt">$</span> tools/<wbr>chronicle_web.html · 実行可</div>
     </article>
     <!-- /GENERATED:CARDS:tools -->
   </div>
