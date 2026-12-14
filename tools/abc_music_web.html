@@ -150,10 +150,13 @@ function setStatus(message, isError) {
   statusEl.className = isError ? "error" : "";
 }
 
+let currentSynth = null;
+
 function stopPlayback() {
   try {
-    if (window.ABCJS && ABCJS.synth && ABCJS.synth.stop) ABCJS.synth.stop();
+    if (currentSynth && currentSynth.stop) currentSynth.stop();
   } catch (e) { /* 再生未初期化時は無視 */ }
+  currentSynth = null;
   stopBtn.disabled = true;
 }
 
@@ -188,29 +191,43 @@ function renderScore() {
 }
 
 async function playScore() {
-  if (!window.ABCJS || !ABCJS.synth) {
+  if (!window.ABCJS || !ABCJS.synth || typeof ABCJS.synth.CreateSynth !== "function") {
     setStatus("このブラウザでは再生機能を使えません。楽譜の表示と .abc 保存は利用できます。", true);
+    return;
+  }
+  if (ABCJS.synth.supportsAudio && !ABCJS.synth.supportsAudio()) {
+    setStatus("このブラウザは音声再生に対応していません。楽譜の表示と .abc 保存は利用できます。", true);
     return;
   }
   try {
     stopPlayback();
     playBtn.disabled = true;
-    setStatus("再生を準備しています…");
+    setStatus("再生を準備しています…（音源の読み込みに少し時間がかかります）");
     const visual = renderScore();
-    if (ABCJS.synth.init) {
-      await ABCJS.synth.init({ audioContext: new (window.AudioContext || window.webkitAudioContext)(), displayStartvoicing: true });
+    if (!visual || !visual[0]) {
+      playBtn.disabled = false;
+      return;
     }
-    if (visual && visual[0]) {
-      await ABCJS.synth.prime(visual[0], "synth");
+    // abcjs 6: ABCJS.synth.CreateSynth のインスタンスに init -> prime -> start する
+    const synth = new ABCJS.synth.CreateSynth();
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    await synth.init({
+      audioContext: audioContext,
+      visualObj: visual[0],
+      options: { program: 0 }
+    });
+    await synth.prime();
+    if (audioContext.state === "suspended") {
+      await audioContext.resume();
     }
-    if (ABCJS.synth.start) {
-      await ABCJS.synth.start();
-    }
+    currentSynth = synth;
+    await synth.start();
     stopBtn.disabled = false;
     setStatus("再生中…（止める場合は「停止」を押してください）");
   } catch (e) {
     playBtn.disabled = false;
-    setStatus("再生できませんでした：" + e.message + "（ブラウザの自動再生制限の可能性があります）", true);
+    stopPlayback();
+    setStatus("再生できませんでした：" + e.message + "（もう一度「再生」を押すか、通信環境を確認してください）", true);
   }
 }
 
