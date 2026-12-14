@@ -207,7 +207,7 @@ format:
       <div class="card-header">
         <h3 class="card-title">graph-tutorial Colab版 <span class="tag">EBPM</span></h3>
       </div>
-      <p class="card-body">graph-tutorial の公開データを Colab で探索・可視化する版。全5,828指標カタログの検索、主要指標の時系列と都道府県ランキング、人口推移、異常検出、EBPMリポジトリ集計。</p>
+      <p class="card-body">graph-tutorial の公開データを Colab で探索・可視化する版。全5,828指標カタログの検索、主要指標の時系列と都道府県ランキング、人口推移、異常検出、EBPMリポジトリ集計、データインスペクタでの表確認つき。</p>
       <div class="card-metrics">
         <div><span class="label">Format</span><strong>.ipynb</strong></div>
         <div><span class="label">Source</span><strong>e-Stat</strong></div>
@@ -223,7 +223,7 @@ format:
       <div class="card-header">
         <h3 class="card-title">データ収集スターター（graph-tutorial式・Colab版） <span class="tag">starter</span></h3>
       </div>
-      <p class="card-body">graph-tutorial の収集の仕組みを Colab で再現するスターター。公開JSONの一括取得・全5,828指標カタログ検索・任意指標のオンデマンド取得・複数バッチ収集を、初心者向けのフォーム中心の動線で提供。機械可読メタデータ・スキーマ・関数索引つきで AI への受け渡しにも対応。</p>
+      <p class="card-body">graph-tutorial の収集の仕組みを Colab で再現するスターター。公開JSONの一括取得・全5,828指標カタログ検索・任意指標のオンデマンド取得・複数バッチ収集を、初心者向けのフォーム中心の動線で提供。機械可読メタデータ・スキーマ・関数索引つきで AI への受け渡しにも対応し、収集結果はデータインスペクタで確認できます。</p>
       <div class="card-metrics">
         <div><span class="label">Format</span><strong>.ipynb</strong></div>
         <div><span class="label">Source</span><strong>e-Stat</strong></div>
